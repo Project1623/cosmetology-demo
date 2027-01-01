@@ -8,6 +8,9 @@
   var TG = document.body.dataset.tg || 'cutzyvibe';
   var telegramUrl = 'https://t.me/' + TG;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FALLBACK_SERVICE = 'Потрібна консультація / інша послуга';
+  var FALLBACK_SLOT = 'Будь-який зручний час';
+  var initialService = String(bookBtn.dataset.service || '').replace(/\s+/g, ' ').trim();
 
   function cssVar(styles, name, fallback) {
     return (styles.getPropertyValue(name) || '').trim() || fallback;
@@ -83,20 +86,29 @@
       '<div class="lf-form-view" data-lead-form-view>',
         '<div class="lf-eyebrow">Онлайн-запис</div>',
         '<h2 class="lf-title" id="lf-title">Залишити заявку</h2>',
-        '<p class="lf-desc" id="lf-desc">Оберіть час у розкладі або просто залиште контакт — я зв\'яжуся з вами в Telegram і підтверджу запис.</p>',
-        '<div class="lf-summary" data-lead-summary hidden>',
-          '<span class="lf-badge" data-lead-service hidden></span>',
-          '<span class="lf-badge lf-badge-time" data-lead-slot hidden></span>',
-        '</div>',
+        '<p class="lf-desc" id="lf-desc">',
+          '<span class="lf-desc-long">Оберіть час у розкладі або просто залиште контакт — я зв\'яжуся з вами в Telegram і підтверджу запис.</span>',
+          '<span class="lf-desc-short">Оберіть послугу й час — підтверджу в Telegram.</span>',
+        '</p>',
         '<form class="lf-form" data-lead-form novalidate>',
+          '<div class="lf-selects">',
+            '<div class="lf-field">',
+              '<label for="lf-service">Послуга</label>',
+              '<select id="lf-service" name="service" data-lead-service></select>',
+            '</div>',
+            '<div class="lf-field">',
+              '<label for="lf-slot">Бажаний час</label>',
+              '<select id="lf-slot" name="slot" data-lead-slot></select>',
+            '</div>',
+          '</div>',
           '<div class="lf-field">',
             '<label for="lf-name">Ім\'я</label>',
-            '<input id="lf-name" name="name" type="text" autocomplete="name" placeholder="Як до вас звертатися" maxlength="120" required aria-describedby="lf-name-error">',
+            '<input id="lf-name" name="name" type="text" autocomplete="name" enterkeyhint="next" placeholder="Як до вас звертатися" maxlength="120" required aria-describedby="lf-name-error">',
             '<p class="lf-field-error" id="lf-name-error" data-lead-error="name" role="alert" hidden></p>',
           '</div>',
           '<div class="lf-field">',
             '<label for="lf-contact">Телефон або Telegram</label>',
-            '<input id="lf-contact" name="contact" type="text" autocomplete="tel" placeholder="+380… або @nickname" maxlength="120" required aria-describedby="lf-contact-error">',
+            '<input id="lf-contact" name="contact" type="text" autocomplete="tel" enterkeyhint="next" placeholder="+380… або @nickname" maxlength="120" required aria-describedby="lf-contact-error">',
             '<p class="lf-field-error" id="lf-contact-error" data-lead-error="contact" role="alert" hidden></p>',
           '</div>',
           '<div class="lf-field">',
@@ -131,9 +143,8 @@
   var successCloseBtn = overlay.querySelector('[data-lead-success-close]');
   var form = overlay.querySelector('[data-lead-form]');
   var closeBtn = overlay.querySelector('[data-lead-close]');
-  var summaryEl = overlay.querySelector('[data-lead-summary]');
-  var serviceEl = overlay.querySelector('[data-lead-service]');
-  var slotEl = overlay.querySelector('[data-lead-slot]');
+  var serviceSelect = overlay.querySelector('[data-lead-service]');
+  var slotSelect = overlay.querySelector('[data-lead-slot]');
   var statusEl = overlay.querySelector('[data-lead-status]');
   var nameInput = overlay.querySelector('#lf-name');
   var contactInput = overlay.querySelector('#lf-contact');
@@ -179,6 +190,22 @@
   var isSubmitting = false;
   var focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+  function setViewportHeight() {
+    var vv = window.visualViewport;
+    var height = vv ? vv.height : window.innerHeight;
+    var offsetTop = vv ? vv.offsetTop : 0;
+    document.documentElement.style.setProperty('--vvh', Math.max(1, Math.round(height)) + 'px');
+    document.documentElement.style.setProperty('--vvo', Math.max(0, Math.round(offsetTop)) + 'px');
+  }
+
+  setViewportHeight();
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', setViewportHeight);
+    window.visualViewport.addEventListener('scroll', setViewportHeight);
+  }
+  window.addEventListener('resize', setViewportHeight);
+  window.addEventListener('orientationchange', setViewportHeight);
+
   function setStatus(text, state) {
     statusEl.textContent = text || '';
     if (state) statusEl.setAttribute('data-state', state);
@@ -204,28 +231,136 @@
     setFieldError('contact', '');
   }
 
-  function updateSummary() {
-    var service = (bookBtn.dataset.service || '').trim();
-    var slot = (bookBtn.dataset.slot || '').trim();
-
-    if (service) {
-      serviceEl.textContent = 'Послуга: ' + service;
-      serviceEl.hidden = false;
-    } else {
-      serviceEl.textContent = '';
-      serviceEl.hidden = true;
-    }
-
-    if (slot) {
-      slotEl.textContent = 'Обраний час: ' + slot;
-      slotEl.hidden = false;
-    } else {
-      slotEl.textContent = '';
-      slotEl.hidden = true;
-    }
-
-    summaryEl.hidden = !service && !slot;
+  function normalizeText(value) {
+    return String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim();
   }
+
+  function uniquePush(list, value) {
+    var text = normalizeText(value);
+    if (text && list.indexOf(text) === -1) list.push(text);
+  }
+
+  function collectServices() {
+    var services = [];
+    uniquePush(services, bookBtn.dataset.service);
+    uniquePush(services, initialService);
+
+    var nodes = document.querySelectorAll('#services [data-service-option], #services h3, #services .name');
+    Array.prototype.forEach.call(nodes, function (node) {
+      var explicit = node.getAttribute('data-service-option');
+      uniquePush(services, explicit || node.textContent);
+    });
+
+    uniquePush(services, FALLBACK_SERVICE);
+    return services;
+  }
+
+  function collectSlots() {
+    var slots = [];
+    var buttons = document.querySelectorAll('#slots .slot:not([disabled])');
+    Array.prototype.forEach.call(buttons, function (button) {
+      var time = normalizeText(button.textContent);
+      if (!time) return;
+      var dayEl = button.closest('.day') ? button.closest('.day').querySelector('.d') : null;
+      var day = dayEl ? normalizeText(dayEl.textContent) : '';
+      uniquePush(slots, day ? day + ', ' + time : time);
+    });
+    return slots;
+  }
+
+  function addOption(select, value, label) {
+    var option = document.createElement('option');
+    option.value = value;
+    option.textContent = label || value;
+    select.appendChild(option);
+  }
+
+  function populateServiceSelect() {
+    var services = collectServices();
+    var current = normalizeText(bookBtn.dataset.service);
+    serviceSelect.innerHTML = '';
+    services.forEach(function (service) {
+      addOption(serviceSelect, service, service);
+    });
+    if (!current || services.indexOf(current) === -1) current = services[0];
+    serviceSelect.value = current;
+  }
+
+  function populateSlotSelect() {
+    var slots = collectSlots();
+    var current = normalizeText(bookBtn.dataset.slot);
+    if (!current) {
+      var pressed = document.querySelector('#slots .slot[aria-pressed="true"]:not([disabled])');
+      if (pressed) {
+        var pressedTime = normalizeText(pressed.textContent);
+        var pressedDayEl = pressed.closest('.day') ? pressed.closest('.day').querySelector('.d') : null;
+        var pressedDay = pressedDayEl ? normalizeText(pressedDayEl.textContent) : '';
+        if (pressedTime) current = pressedDay ? pressedDay + ', ' + pressedTime : pressedTime;
+      }
+    }
+
+    slotSelect.innerHTML = '';
+    addOption(slotSelect, FALLBACK_SLOT, FALLBACK_SLOT);
+    slots.forEach(function (slot) {
+      addOption(slotSelect, slot, slot);
+    });
+
+    if (current) {
+      var exists = Array.prototype.some.call(slotSelect.options, function (option) {
+        return option.value === current;
+      });
+      if (!exists) addOption(slotSelect, current, current);
+      slotSelect.value = current;
+    } else {
+      slotSelect.value = FALLBACK_SLOT;
+    }
+  }
+
+  function populateSelects() {
+    populateServiceSelect();
+    populateSlotSelect();
+  }
+
+  // Клік по картці послуги на сторінці робить її вибраною за замовчуванням у селекті.
+  var servicesRoot = document.getElementById('services');
+  if (servicesRoot) {
+    servicesRoot.addEventListener('click', function (ev) {
+      var card = ev.target.closest ? ev.target.closest('.svc, .service, .card') : null;
+      if (!card || !servicesRoot.contains(card)) return;
+      var nameEl = card.querySelector('[data-service-option], .name, h3');
+      if (!nameEl) return;
+      var service = normalizeText(nameEl.getAttribute('data-service-option') || nameEl.textContent);
+      if (service) bookBtn.dataset.service = service;
+    });
+  }
+
+  // Автоскрол до активного поля, коли на телефоні відкривається клавіатура.
+  [nameInput, contactInput, messageInput, serviceSelect, slotSelect].forEach(function (field) {
+    field.addEventListener('focus', function () {
+      window.setTimeout(function () {
+        if (overlay.hidden) return;
+        try {
+          field.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+        } catch (err) {
+          field.scrollIntoView();
+        }
+      }, 250);
+    });
+  });
+
+  // «Далі» на клавіатурі перемикає поля, не відправляючи форму передчасно.
+  nameInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+      ev.preventDefault();
+      contactInput.focus();
+    }
+  });
+  contactInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+      ev.preventDefault();
+      messageInput.focus();
+    }
+  });
 
   function onKeydown(ev) {
     if (ev.key === 'Escape' || ev.key === 'Esc') {
@@ -260,13 +395,15 @@
     }
     if (!overlay.hidden && overlay.classList.contains('is-open')) return;
 
+    setViewportHeight();
+    populateSelects();
+
     if (!successView.hidden) {
       successView.hidden = true;
       formView.hidden = false;
     }
     clearFieldErrors();
     setStatus('', '');
-    updateSummary();
 
     lastFocus = document.activeElement;
     overlay.style.pointerEvents = '';
@@ -427,8 +564,8 @@
       return;
     }
 
-    var service = (bookBtn.dataset.service || '').trim();
-    var slot = (bookBtn.dataset.slot || '').trim();
+    var service = (serviceSelect.value || '').trim();
+    var slot = (slotSelect.value || '').trim();
 
     isSubmitting = true;
     var ok = await submitLeadForm({
@@ -452,4 +589,6 @@
       if (statusEl.getAttribute('data-state') === 'error') setStatus('', '');
     });
   });
+
+  populateSelects();
 })();

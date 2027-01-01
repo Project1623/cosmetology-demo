@@ -36,7 +36,10 @@ body.lf-open {
   --lf-success-bg: rgba(63, 106, 76, 0.12);
 
   position: fixed;
-  inset: 0;
+  top: var(--vvo, 0px);
+  right: 0;
+  left: 0;
+  height: var(--vvh, 100dvh);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -64,8 +67,12 @@ body.lf-open {
 .lf-dialog {
   position: relative;
   width: min(100%, 480px);
+  max-height: calc(var(--vvh, 100dvh) - 16px);
   margin: auto;
   padding: clamp(26px, 4vw, 38px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   border: 1px solid var(--lf-line);
   border-radius: var(--lf-radius);
   background: var(--lf-surface);
@@ -134,46 +141,21 @@ body.lf-open {
   line-height: 1.65;
 }
 
+.lf-desc-short {
+  display: none;
+}
+
 .lf-form-view[hidden],
 .lf-success[hidden],
-.lf-summary[hidden],
-.lf-badge[hidden],
 .lf-field-error[hidden],
 .lf-status[hidden] {
   display: none;
 }
 
-.lf-summary {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 18px;
-}
-
-.lf-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  padding: 8px 13px;
-  border: 1px solid var(--lf-line);
-  border-radius: var(--lf-btn-radius);
-  background: var(--lf-surface-2);
-  color: var(--lf-ink);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.lf-badge::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--lf-accent);
+.lf-selects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
 }
 
 .lf-form {
@@ -203,18 +185,39 @@ body.lf-open {
 }
 
 .lf-field input,
-.lf-field textarea {
+.lf-field textarea,
+.lf-field select {
   box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   padding: 13px 14px;
   border: 1px solid var(--lf-line);
   border-radius: var(--lf-field-radius);
-  background: var(--lf-surface-2);
+  background-color: var(--lf-surface-2);
   color: var(--lf-ink);
   font: inherit;
   font-size: 16px;
   line-height: 1.45;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.lf-field select {
+  padding-right: 36px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%237B8078' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 11px 7px;
+}
+
+.lf-field select option {
+  background-color: var(--lf-surface);
+  color: var(--lf-ink);
 }
 
 .lf-field textarea {
@@ -229,14 +232,16 @@ body.lf-open {
 }
 
 .lf-field input:hover,
-.lf-field textarea:hover {
+.lf-field textarea:hover,
+.lf-field select:hover {
   border-color: var(--lf-muted);
 }
 
 .lf-field input:focus,
-.lf-field textarea:focus {
+.lf-field textarea:focus,
+.lf-field select:focus {
   border-color: var(--lf-accent);
-  background: var(--lf-surface);
+  background-color: var(--lf-surface);
   box-shadow: 0 0 0 3px var(--lf-ring);
   outline: none;
 }
@@ -383,19 +388,121 @@ body.lf-open {
 }
 
 .lf-field input:focus-visible,
-.lf-field textarea:focus-visible {
+.lf-field textarea:focus-visible,
+.lf-field select:focus-visible {
   outline: none;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .lf-overlay {
-    padding: 12px;
+    align-items: flex-start;
+    padding: 8px;
   }
 
   .lf-dialog {
-    padding: 26px 20px 22px;
+    margin: 0 auto;
+    padding: 18px 16px 16px;
   }
 
+  .lf-close {
+    top: 8px;
+    right: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 22px;
+  }
+
+  .lf-eyebrow {
+    padding-right: 30px;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+  }
+
+  .lf-title {
+    margin: 6px 0 4px;
+    padding-right: 24px;
+    font-size: clamp(22px, 6.5vw, 27px);
+  }
+
+  .lf-desc {
+    max-width: none;
+    margin: 0 0 12px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .lf-desc-long {
+    display: none;
+  }
+
+  .lf-desc-short {
+    display: inline;
+  }
+
+  .lf-form {
+    gap: 10px;
+  }
+
+  .lf-selects {
+    gap: 8px;
+  }
+
+  .lf-field {
+    gap: 4px;
+  }
+
+  .lf-field label {
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+  }
+
+  .lf-field input,
+  .lf-field textarea,
+  .lf-field select {
+    padding: 10px 12px;
+  }
+
+  .lf-field select {
+    padding-right: 30px;
+    background-position: right 10px center;
+  }
+
+  .lf-field textarea {
+    min-height: 62px;
+  }
+
+  .lf-field-error {
+    font-size: 11.5px;
+  }
+
+  .lf-actions {
+    margin-top: 2px;
+  }
+
+  .lf-submit {
+    padding: 12px 20px;
+  }
+
+  .lf-success {
+    padding: 4px 0 0;
+  }
+
+  .lf-success-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+  }
+
+  .lf-success .lf-title {
+    margin: 6px 0 4px;
+  }
+
+  .lf-success .lf-desc {
+    margin: 0 auto 16px;
+  }
+}
+
+@media (max-width: 480px) {
   .lf-actions {
     align-items: stretch;
     flex-direction: column;
