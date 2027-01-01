@@ -334,8 +334,8 @@ footer{border-top:1px solid var(--line);padding:64px 0 90px;margin-top:40px}
         <div>
           <div class="slots" id="slots" aria-label="Вільні вікна"></div>
           <div class="book-bottom">
-            <p class="book-note">Демо-запис. У робочій версії час приходить вам у Telegram і календар.</p>
-            <a class="btn light magnet" id="bookBtn" href="https://t.me/cutzyvibe" target="_blank" rel="noopener" data-service="Манікюр / педикюр">Записатися <span class="arr">→</span></a>
+            <p class="book-note">Онлайн-запис на 60 днів уперед. Після заявки майстер напише або зателефонує, щоб підтвердити час.</p>
+            <a class="btn light magnet" id="bookBtn" href="https://t.me/cutzyvibe" target="_blank" rel="noopener" data-service="Манікюр / педикюр" data-service-id="manicure">Записатися <span class="arr">→</span></a>
           </div>
         </div>
       </div>
@@ -418,42 +418,7 @@ footer{border-top:1px solid var(--line);padding:64px 0 90px;margin-top:40px}
     document.querySelectorAll('[data-count]').forEach(function(el){ cio.observe(el); });
   }
 
-  // slots
-  var days = [
-    {d:'Пн', t:['10:00','12:30','15:00','18:00']},
-    {d:'Вт', t:['11:00','13:30','16:00','19:00']},
-    {d:'Ср', t:['10:00','14:00','17:00','20:00']},
-    {d:'Чт', t:['10:30','12:00','15:30','18:30']},
-    {d:'Пт', t:['11:30','14:30','17:30']},
-    {d:'Сб', t:['10:00','12:00','14:00']}
-  ];
-  var busy = {'Вт-13:30':1,'Ср-17:00':1,'Чт-12:00':1,'Пт-14:30':1,'Сб-12:00':1};
-  var chosen = '';
-  var slots = document.getElementById('slots');
-  days.forEach(function(day){
-    var col = document.createElement('div'); col.className = 'day';
-    col.innerHTML = '<div class="d">'+day.d+'</div>';
-    day.t.forEach(function(t){
-      var b = document.createElement('button');
-      b.className='slot'; b.type='button'; b.textContent=t;
-      var key = day.d+'-'+t;
-      if (busy[key]) { b.disabled = true; }
-      b.addEventListener('click', function(){
-        slots.querySelectorAll('.slot').forEach(function(s){ s.setAttribute('aria-pressed','false'); });
-        b.setAttribute('aria-pressed','true');
-        chosen = day.d + ', ' + t;
-        bookBtn.dataset.slot = chosen;
-        bookBtn.textContent = '';
-        bookBtn.insertAdjacentHTML('beforeend','Записатися на '+chosen+' <span class="arr">→</span>');
-      });
-      col.appendChild(b);
-    });
-    slots.appendChild(col);
-  });
-
-  // book
-  var bookBtn = document.getElementById('bookBtn');
-  // Заявка надсилається через модальну форму (lead-form.js) на /api/send-lead.
+  // Вільні вікна (#slots) і заявку обслуговує lead-form.js разом із /api/availability та /api/send-lead.
   document.querySelectorAll('[data-tg-link]').forEach(function(a){
     a.href = 'https://t.me/'+TG; a.target='_blank'; a.rel='noopener';
   });
@@ -490,7 +455,7 @@ footer{border-top:1px solid var(--line);padding:64px 0 90px;margin-top:40px}
   }
 })();
 </script>
+<script src="booking-data.js"></script>
 <script src="lead-form.js"></script>
-<script src="select.js" defer></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Модальна форма заявки. Кольори й шрифти підставляються зі змінних сторінки у lead-form.js */
+/* Модальна форма онлайн-запису (3 кроки). Кольори й шрифти підставляються зі змінних сторінки у lead-form.js */
 html.lf-open,
 body.lf-open {
   overflow: hidden !important;
@@ -19,9 +19,12 @@ body.lf-open {
   --lf-muted: #7b8078;
   --lf-line: rgba(26, 22, 20, 0.12);
   --lf-accent: #a87f58;
+  --lf-accent-soft: rgba(168, 127, 88, 0.1);
+  --lf-on-accent: #ffffff;
   --lf-radius: 22px;
   --lf-field-radius: 12px;
   --lf-btn-radius: 100px;
+  --lf-pill-radius: 100px;
   --lf-btn-bg: #1a1614;
   --lf-btn-ink: #fffdfa;
   --lf-btn-hover-bg: #a87f58;
@@ -49,10 +52,10 @@ body.lf-open {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--lf-overlay-bg);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   overscroll-behavior: contain;
   color: var(--lf-ink);
   font-family: var(--lf-body);
@@ -64,30 +67,35 @@ body.lf-open {
   display: none;
 }
 
+.lf-overlay [hidden] {
+  display: none !important;
+}
+
 .lf-overlay.is-open {
   opacity: 1;
 }
 
 .lf-dialog {
   position: relative;
-  width: min(100%, 480px);
-  max-height: calc(var(--vvh, 100dvh) - 16px);
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 580px);
+  max-height: calc(var(--vvh, 100dvh) - 40px);
   margin: auto;
-  padding: clamp(26px, 4vw, 38px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overflow: hidden;
   border: 1px solid var(--lf-line);
   border-radius: var(--lf-radius);
   background: var(--lf-surface);
   color: var(--lf-ink);
-  box-shadow: 0 34px 80px -28px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 40px 90px -36px rgba(0, 0, 0, 0.55), 0 12px 32px -18px rgba(0, 0, 0, 0.25);
   outline: none;
-  transform: translateY(14px) scale(0.98);
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0.65;
+  transform: translateY(16px) scale(0.975);
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.26s ease;
 }
 
 .lf-overlay.is-open .lf-dialog {
+  opacity: 1;
   transform: none;
 }
 
@@ -95,30 +103,43 @@ body.lf-open {
   position: absolute;
   top: 14px;
   right: 14px;
+  z-index: 5;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 50%;
+  border-radius: var(--lf-btn-radius);
   background: transparent;
   color: var(--lf-muted);
   font: inherit;
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  transition: color 0.2s, border-color 0.2s, background 0.2s, opacity 0.2s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.lf-close:hover {
-  border-color: var(--lf-line);
-  background: var(--lf-surface-2);
-  color: var(--lf-ink);
+.lf-close:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lf-form-view {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.lf-head {
+  flex: 0 0 auto;
+  padding: 24px 28px 0;
 }
 
 .lf-eyebrow {
-  padding-right: 36px;
+  padding-right: 44px;
   color: var(--lf-accent);
   font-size: 10px;
   font-weight: 600;
@@ -127,8 +148,8 @@ body.lf-open {
 }
 
 .lf-title {
-  margin: 10px 0 10px;
-  padding-right: 26px;
+  margin: 8px 0 6px;
+  padding-right: 40px;
   color: var(--lf-ink);
   font-family: var(--lf-display);
   font-size: clamp(28px, 5vw, 36px);
@@ -138,41 +159,718 @@ body.lf-open {
 }
 
 .lf-desc {
-  max-width: 38ch;
-  margin: 0 0 20px;
+  max-width: 46ch;
+  margin: 0 0 16px;
   color: var(--lf-muted);
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-.lf-desc-short {
-  display: none;
-}
-
-.lf-form-view[hidden],
-.lf-success[hidden],
-.lf-field-error[hidden],
-.lf-status[hidden] {
-  display: none;
-}
-
-.lf-selects {
+.lf-progress {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+  margin: 0;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--lf-line);
+  list-style: none;
+}
+
+.lf-progress-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.lf-progress-track {
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--lf-line);
+}
+
+.lf-progress-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lf-accent);
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lf-progress-item.is-current .lf-progress-fill,
+.lf-progress-item.is-done .lf-progress-fill {
+  width: 100%;
+}
+
+.lf-progress-text {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--lf-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  transition: color 0.25s;
+}
+
+.lf-progress-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--lf-line);
+  border-radius: 50%;
+  color: var(--lf-muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  transition: background 0.25s, border-color 0.25s, color 0.25s;
+}
+
+.lf-progress-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lf-progress-item.is-current .lf-progress-text,
+.lf-progress-item.is-done .lf-progress-text {
+  color: var(--lf-ink);
+}
+
+.lf-progress-item.is-current .lf-progress-num {
+  border-color: var(--lf-accent);
+  background: var(--lf-accent);
+  color: var(--lf-on-accent);
+}
+
+.lf-progress-item.is-done .lf-progress-num {
+  border-color: var(--lf-accent);
+  color: var(--lf-accent);
 }
 
 .lf-form {
-  display: grid;
-  gap: 14px;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
 }
 
-.lf-field {
-  display: grid;
-  gap: 7px;
+.lf-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 18px 28px 22px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lf-line) transparent;
 }
 
-.lf-field label {
+.lf-step {
+  margin: 0;
+  padding: 0;
+  animation: lf-step-forward 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lf-step.is-back {
+  animation-name: lf-step-back;
+}
+
+@keyframes lf-step-forward {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lf-step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lf-footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 28px calc(18px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--lf-line);
+  background: var(--lf-surface);
+}
+
+.lf-footer-hint {
+  margin: 0;
+  color: var(--lf-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.lf-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--lf-btn-radius);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.2s, opacity 0.2s, box-shadow 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lf-btn-primary {
+  flex: 1 1 auto;
+  border-color: var(--lf-btn-bg);
+  background: var(--lf-btn-bg);
+  color: var(--lf-btn-ink);
+  box-shadow: 0 12px 24px -16px var(--lf-btn-bg);
+}
+
+.lf-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.lf-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.lf-btn-ghost {
+  flex: 0 0 auto;
+  border-color: var(--lf-line);
+  background: transparent;
+  color: var(--lf-ink);
+}
+
+.lf-btn[data-loading="true"] {
+  pointer-events: none;
+}
+
+.lf-btn:disabled {
+  cursor: default;
+}
+
+.lf-btn-ghost:disabled {
+  opacity: 0.45;
+}
+
+.lf-spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: lf-spin 0.7s linear infinite;
+}
+
+@keyframes lf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lf-step-head {
+  margin-bottom: 14px;
+}
+
+.lf-step-kicker {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--lf-accent);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.lf-step-title {
+  margin: 0 0 4px;
+  color: var(--lf-ink);
+  font-family: var(--lf-display);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.12;
+  outline: none;
+}
+
+.lf-step-hint {
+  margin: 0;
+  color: var(--lf-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* ---------- Крок 1: послуги ---------- */
+.lf-services {
+  display: grid;
+  gap: 10px;
+}
+
+.lf-service-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 14px 16px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-field-radius);
+  background: var(--lf-surface-2);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lf-service-card.is-selected {
+  border-color: var(--lf-accent);
+  background: var(--lf-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--lf-accent);
+}
+
+.lf-service-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lf-service-mark {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 1.5px solid var(--lf-line);
+  border-radius: 50%;
+  background: var(--lf-surface);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.lf-service-card.is-selected .lf-service-mark {
+  border-color: var(--lf-accent);
+  background: var(--lf-accent);
+}
+
+.lf-service-card.is-selected .lf-service-mark::after {
+  content: "";
+  position: absolute;
+  top: 2.5px;
+  left: 6px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--lf-on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.lf-service-input:focus-visible + .lf-service-mark {
+  outline: 2px solid var(--lf-accent);
+  outline-offset: 3px;
+}
+
+.lf-service-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lf-service-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lf-service-name {
+  min-width: 0;
+  color: var(--lf-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.lf-service-price {
+  flex: none;
+  color: var(--lf-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.lf-service-card.is-selected .lf-service-price {
+  color: var(--lf-accent);
+}
+
+.lf-service-desc {
+  color: var(--lf-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.lf-service-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.lf-service-duration {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-pill-radius);
+  background: var(--lf-surface);
+  color: var(--lf-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+}
+
+.lf-service-card.is-selected .lf-service-duration {
+  border-color: var(--lf-accent);
+  color: var(--lf-ink);
+}
+
+.lf-field-error {
+  margin: 8px 0 0;
+  color: var(--lf-error);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* ---------- Крок 2: дата та час ---------- */
+.lf-picked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-field-radius);
+  background: var(--lf-surface-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.lf-picked-info {
+  min-width: 0;
+  color: var(--lf-muted);
+  overflow-wrap: anywhere;
+}
+
+.lf-picked-info strong {
+  color: var(--lf-ink);
+  font-weight: 600;
+}
+
+.lf-link-btn {
+  flex: none;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--lf-field-radius);
+  background: transparent;
+  color: var(--lf-accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lf-calendar {
+  padding: 14px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-field-radius);
+  background: var(--lf-surface-2);
+}
+
+.lf-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lf-cal-month {
+  flex: 1 1 auto;
+  color: var(--lf-ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.lf-cal-nav {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-btn-radius);
+  background: var(--lf-surface);
+  color: var(--lf-ink);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s, opacity 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lf-cal-nav svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lf-cal-nav:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.lf-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-bottom: 4px;
+}
+
+.lf-cal-weekdays span {
+  padding: 4px 0;
+  color: var(--lf-muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.lf-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.lf-cal-empty {
+  height: 44px;
+}
+
+.lf-cal-day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  padding: 0 0 4px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--lf-field-radius) * 0.8);
+  background: transparent;
+  color: var(--lf-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lf-cal-day.is-available {
+  border-color: var(--lf-line);
+  background: var(--lf-surface);
+}
+
+.lf-cal-day.is-available::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--lf-accent);
+}
+
+.lf-cal-day.is-today {
+  box-shadow: inset 0 0 0 1px var(--lf-accent);
+}
+
+.lf-cal-day.is-selected {
+  border-color: var(--lf-accent);
+  background: var(--lf-accent);
+  color: var(--lf-on-accent);
+  font-weight: 600;
+  box-shadow: 0 8px 16px -8px var(--lf-accent);
+}
+
+.lf-cal-day.is-selected::after {
+  background: var(--lf-on-accent);
+}
+
+.lf-cal-day:disabled {
+  cursor: not-allowed;
+  color: var(--lf-muted);
+}
+
+.lf-cal-day.is-past {
+  opacity: 0.32;
+}
+
+.lf-cal-day.is-closed,
+.lf-cal-day.is-full,
+.lf-cal-day.is-beyond {
+  opacity: 0.5;
+}
+
+.lf-cal-day.is-full {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.lf-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--lf-line);
+  color: var(--lf-muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.lf-cal-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lf-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.lf-dot-free {
+  background: var(--lf-accent);
+}
+
+.lf-dot-busy {
+  border: 1px solid var(--lf-muted);
+  background: transparent;
+}
+
+.lf-dot-selected {
+  border-radius: 2px;
+  background: var(--lf-ink);
+}
+
+.lf-cal-state {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 190px;
+  padding: 16px;
+  color: var(--lf-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.lf-cal-state.is-visible {
+  display: flex;
+}
+
+.lf-cal-state.is-error {
+  flex-direction: column;
+  color: var(--lf-error);
+}
+
+.lf-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid currentColor;
+  border-radius: var(--lf-btn-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lf-times {
+  margin-top: 14px;
+}
+
+.lf-times-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.lf-times-title {
+  margin: 0;
   color: var(--lf-muted);
   font-size: 10px;
   font-weight: 600;
@@ -180,21 +878,220 @@ body.lf-open {
   text-transform: uppercase;
 }
 
+.lf-times-date {
+  color: var(--lf-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.lf-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 8px;
+}
+
+.lf-slots:empty {
+  display: none;
+}
+
+.lf-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-field-radius);
+  background: var(--lf-surface);
+  color: var(--lf-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, color 0.18s, transform 0.18s, opacity 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lf-slot.is-selected {
+  border-color: var(--lf-accent);
+  background: var(--lf-accent);
+  color: var(--lf-on-accent);
+  box-shadow: 0 8px 16px -8px var(--lf-accent);
+}
+
+.lf-slot:disabled {
+  border-color: var(--lf-line);
+  background: transparent;
+  opacity: 0.4;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.lf-times-msg {
+  margin: 0;
+  color: var(--lf-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.lf-times-msg.is-empty {
+  padding: 12px 14px;
+  border: 1px dashed var(--lf-line);
+  border-radius: var(--lf-field-radius);
+}
+
+.lf-times-msg.is-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px dashed var(--lf-line);
+  border-radius: var(--lf-field-radius);
+}
+
+.lf-times-msg.is-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: var(--lf-field-radius);
+  background: var(--lf-error-bg);
+  color: var(--lf-error);
+}
+
+.lf-times-msg.is-error > span:first-child {
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+}
+
+.lf-times-msg .lf-retry {
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+/* ---------- Підсумок замовлення ---------- */
+.lf-order {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-field-radius);
+  background: var(--lf-surface-2);
+}
+
+.lf-order-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.lf-order-label {
+  color: var(--lf-muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.lf-order-service {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lf-order-name {
+  color: var(--lf-ink);
+  font-family: var(--lf-display);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.lf-order-duration {
+  margin-top: 3px;
+  color: var(--lf-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.lf-order-price {
+  flex: none;
+  color: var(--lf-ink);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.lf-order-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lf-line);
+}
+
+.lf-order-grid span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--lf-muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.lf-order-grid b {
+  display: block;
+  color: var(--lf-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Крок 3: контакти ---------- */
+.lf-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.lf-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lf-field label {
+  color: var(--lf-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
 .lf-field label span {
   margin-left: 4px;
   font-weight: 400;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: none;
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 .lf-field input,
-.lf-field textarea,
-.lf-field select {
-  box-sizing: border-box;
+.lf-field textarea {
   width: 100%;
   min-width: 0;
-  padding: 13px 14px;
+  padding: 12px 14px;
   border: 1px solid var(--lf-line);
   border-radius: var(--lf-field-radius);
   background-color: var(--lf-surface-2);
@@ -202,48 +1099,22 @@ body.lf-open {
   font: inherit;
   font-size: 16px;
   line-height: 1.45;
-  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
-}
-
-.lf-field select {
-  padding-right: 36px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%237B8078' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 13px center;
-  background-size: 11px 7px;
-}
-
-.lf-field select option {
-  background-color: var(--lf-surface);
-  color: var(--lf-ink);
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
 }
 
 .lf-field textarea {
-  min-height: 88px;
+  min-height: 76px;
   resize: vertical;
 }
 
 .lf-field input::placeholder,
 .lf-field textarea::placeholder {
   color: var(--lf-muted);
-  opacity: 0.65;
-}
-
-.lf-field input:hover,
-.lf-field textarea:hover,
-.lf-field select:hover {
-  border-color: var(--lf-muted);
+  opacity: 0.62;
 }
 
 .lf-field input:focus,
-.lf-field textarea:focus,
-.lf-field select:focus {
+.lf-field textarea:focus {
   border-color: var(--lf-accent);
   background-color: var(--lf-surface);
   box-shadow: 0 0 0 3px var(--lf-ring);
@@ -253,7 +1124,7 @@ body.lf-open {
 .lf-field input[aria-invalid="true"],
 .lf-field textarea[aria-invalid="true"] {
   border-color: var(--lf-error);
-  background: var(--lf-error-bg);
+  background-color: var(--lf-error-bg);
 }
 
 .lf-field input[aria-invalid="true"]:focus,
@@ -261,65 +1132,98 @@ body.lf-open {
   box-shadow: 0 0 0 3px var(--lf-error-bg);
 }
 
-.lf-field-error {
+.lf-field-hint {
   margin: 0;
-  color: var(--lf-error);
-  font-size: 12.5px;
+  color: var(--lf-muted);
+  font-size: 11.5px;
   line-height: 1.45;
+  opacity: 0.9;
 }
 
-.lf-hp {
-  position: absolute;
-  left: -9999px;
-  top: auto;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
+.lf-field .lf-field-error {
+  margin: 0;
 }
 
-.lf-success {
-  padding: 12px 0 2px;
-  text-align: center;
+.lf-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 6px 0;
+  color: var(--lf-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.lf-success-icon {
+.lf-consent input {
   display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  margin: 4px auto 20px;
-  border: 1px solid var(--lf-success-bg);
-  border-radius: 50%;
-  background: var(--lf-success-bg);
-  color: var(--lf-success);
+  flex: none;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  border: 1.5px solid var(--lf-line);
+  border-radius: calc(var(--lf-field-radius) * 0.45);
+  background: var(--lf-surface-2);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
-.lf-success .lf-title {
-  margin: 10px 0 8px;
-  padding-right: 0;
+.lf-consent input::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid var(--lf-on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.lf-success .lf-desc {
-  max-width: 32ch;
-  margin: 0 auto 24px;
+.lf-consent input:checked {
+  border-color: var(--lf-accent);
+  background: var(--lf-accent);
 }
 
-.lf-success .lf-submit {
-  min-width: 160px;
+.lf-consent input:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.lf-consent input:focus-visible {
+  outline: 2px solid var(--lf-accent);
+  outline-offset: 2px;
+}
+
+.lf-consent input[aria-invalid="true"] {
+  border-color: var(--lf-error);
+  box-shadow: 0 0 0 3px var(--lf-error-bg);
+}
+
+.lf-consent a {
+  color: var(--lf-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.lf-consent-text {
+  min-width: 0;
 }
 
 .lf-status {
-  margin: 0;
-  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding: 11px 13px;
   border-radius: var(--lf-field-radius);
   font-size: 13px;
   line-height: 1.5;
-}
-
-.lf-status:empty {
-  display: none;
 }
 
 .lf-status[data-state="error"] {
@@ -327,206 +1231,594 @@ body.lf-open {
   color: var(--lf-error);
 }
 
-.lf-status[data-state="success"] {
+.lf-status-text {
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+}
+
+.lf-status-action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid currentColor;
+  border-radius: var(--lf-btn-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lf-status-action:hover {
+  border-color: var(--lf-accent);
+  background: var(--lf-accent);
+  color: var(--lf-on-accent);
+}
+
+.lf-hp {
+  position: absolute;
+  top: auto;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Успіх ---------- */
+.lf-success {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 34px 28px 26px;
+  overflow-y: auto;
+  text-align: center;
+  animation: lf-step-forward 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lf-success-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 18px;
+  border: 1px solid var(--lf-success-bg);
+  border-radius: 50%;
   background: var(--lf-success-bg);
   color: var(--lf-success);
+  animation: lf-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.lf-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  margin-top: 4px;
+.lf-success-icon svg {
+  width: 34px;
+  height: 34px;
 }
 
-.lf-submit {
-  padding: 14px 24px;
-  border: 1px solid var(--lf-btn-bg);
-  border-radius: var(--lf-btn-radius);
-  background: var(--lf-btn-bg);
-  color: var(--lf-btn-ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-  cursor: pointer;
-  transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.25s, opacity 0.2s;
+@keyframes lf-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.lf-submit:hover:not(:disabled) {
-  border-color: var(--lf-btn-hover-bg);
-  background: var(--lf-btn-hover-bg);
-  color: var(--lf-btn-hover-ink);
-  transform: translateY(-1px);
+.lf-success .lf-eyebrow {
+  padding-right: 0;
 }
 
-.lf-submit:active:not(:disabled) {
-  transform: translateY(0);
+.lf-success .lf-title {
+  margin: 8px 0;
+  padding-right: 0;
+  outline: none;
 }
 
-.lf-submit:disabled {
-  opacity: 0.6;
-  cursor: wait;
+.lf-success .lf-desc {
+  max-width: 38ch;
+  margin: 0 auto 18px;
+  font-size: 13.5px;
 }
 
-.lf-alt {
+.lf-success .lf-order {
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.lf-success-note {
+  max-width: 40ch;
+  margin: 0 auto 20px;
   color: var(--lf-muted);
-  font-size: 12.5px;
-  text-decoration: underline;
-  text-decoration-color: var(--lf-line);
-  text-underline-offset: 4px;
-  transition: color 0.2s;
+  font-size: 12px;
+  line-height: 1.55;
 }
 
-.lf-alt:hover {
-  color: var(--lf-ink);
+.lf-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.lf-success-actions .lf-btn {
+  flex: 0 1 auto;
+  min-width: 150px;
+}
+
+/* ---------- Спільне ---------- */
+.lf-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .lf-close:focus-visible,
-.lf-submit:focus-visible,
-.lf-alt:focus-visible {
+.lf-btn:focus-visible,
+.lf-link-btn:focus-visible,
+.lf-cal-nav:focus-visible,
+.lf-cal-day:focus-visible,
+.lf-slot:focus-visible,
+.lf-retry:focus-visible,
+.lf-status-action:focus-visible,
+.lf-consent a:focus-visible {
   outline: 2px solid var(--lf-accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-.lf-field input:focus-visible,
-.lf-field textarea:focus-visible,
-.lf-field select:focus-visible {
-  outline: none;
+@media (hover: hover) {
+  .lf-close:hover:not(:disabled) {
+    border-color: var(--lf-line);
+    background: var(--lf-surface-2);
+    color: var(--lf-ink);
+  }
+
+  .lf-btn-primary:hover:not(:disabled) {
+    border-color: var(--lf-btn-hover-bg);
+    background: var(--lf-btn-hover-bg);
+    color: var(--lf-btn-hover-ink);
+    transform: translateY(-1px);
+  }
+
+  .lf-btn-ghost:hover:not(:disabled) {
+    border-color: var(--lf-ink);
+    background: var(--lf-surface-2);
+  }
+
+  .lf-link-btn:hover {
+    color: var(--lf-ink);
+    background: var(--lf-accent-soft);
+  }
+
+  .lf-service-card:hover {
+    border-color: var(--lf-muted);
+  }
+
+  .lf-service-card.is-selected:hover {
+    border-color: var(--lf-accent);
+  }
+
+  .lf-cal-nav:hover:not(:disabled) {
+    border-color: var(--lf-accent);
+    color: var(--lf-accent);
+  }
+
+  .lf-cal-day.is-available:hover {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent-soft);
+  }
+
+  .lf-cal-day.is-selected:hover {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent);
+    color: var(--lf-on-accent);
+  }
+
+  .lf-slot.is-available:hover {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent-soft);
+    transform: translateY(-1px);
+  }
+
+  .lf-slot.is-selected:hover {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent);
+    color: var(--lf-on-accent);
+    transform: none;
+  }
+
+  .lf-retry:hover {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent);
+    color: var(--lf-on-accent);
+  }
+
+  .lf-consent:hover input:not(:checked) {
+    border-color: var(--lf-accent);
+  }
+
+  .lf-consent a:hover {
+    color: var(--lf-ink);
+  }
+
+  .lf-field input:hover,
+  .lf-field textarea:hover {
+    border-color: var(--lf-muted);
+  }
 }
 
 @media (max-width: 640px) {
   .lf-overlay {
-    align-items: flex-start;
+    align-items: center;
     padding: 8px;
   }
 
   .lf-dialog {
-    margin: 0 auto;
-    padding: 18px 16px 16px;
+    max-height: calc(var(--vvh, 100dvh) - 16px);
   }
 
   .lf-close {
-    top: 8px;
-    right: 8px;
-    width: 34px;
-    height: 34px;
+    top: 10px;
+    right: 10px;
+    width: 38px;
+    height: 38px;
     font-size: 22px;
   }
 
+  .lf-head {
+    padding: 18px 16px 0;
+  }
+
   .lf-eyebrow {
-    padding-right: 30px;
+    padding-right: 40px;
     font-size: 9px;
     letter-spacing: 0.22em;
   }
 
   .lf-title {
-    margin: 6px 0 4px;
-    padding-right: 24px;
-    font-size: clamp(22px, 6.5vw, 27px);
+    margin: 5px 0 4px;
+    padding-right: 34px;
+    font-size: clamp(24px, 6.6vw, 30px);
   }
 
   .lf-desc {
     max-width: none;
     margin: 0 0 12px;
     font-size: 12px;
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
-  .lf-desc-long {
-    display: none;
+  .lf-progress {
+    gap: 6px;
+    padding-bottom: 12px;
   }
 
-  .lf-desc-short {
-    display: inline;
+  .lf-progress-item {
+    gap: 6px;
   }
 
-  .lf-form {
+  .lf-progress-text {
+    gap: 5px;
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+  }
+
+  .lf-progress-num {
+    width: 17px;
+    height: 17px;
+    font-size: 9px;
+  }
+
+  .lf-body {
+    padding: 14px 16px 18px;
+  }
+
+  .lf-step-head {
+    margin-bottom: 12px;
+  }
+
+  .lf-step-kicker {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+  }
+
+  .lf-step-title {
+    font-size: 22px;
+  }
+
+  .lf-step-hint {
+    font-size: 12px;
+  }
+
+  .lf-service-card {
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px 13px;
+  }
+
+  .lf-service-name,
+  .lf-service-price {
+    font-size: 14.5px;
+  }
+
+  .lf-service-desc {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .lf-picked {
+    padding: 7px 8px 7px 11px;
+    font-size: 12px;
+  }
+
+  .lf-calendar {
+    padding: 10px;
+  }
+
+  .lf-cal-nav {
+    width: 38px;
+    height: 38px;
+  }
+
+  .lf-cal-day,
+  .lf-cal-empty {
+    height: 44px;
+  }
+
+  .lf-cal-day {
+    font-size: 13.5px;
+  }
+
+  .lf-cal-state {
+    min-height: 170px;
+    padding: 12px;
+  }
+
+  .lf-cal-legend {
+    gap: 6px 10px;
+    font-size: 10px;
+  }
+
+  .lf-times-head {
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+
+  .lf-slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .lf-slot {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .lf-order {
+    padding: 12px 13px;
+  }
+
+  .lf-order-name {
+    font-size: 20px;
+  }
+
+  .lf-order-price {
+    font-size: 16px;
+  }
+
+  .lf-fields {
     gap: 10px;
   }
 
-  .lf-selects {
-    gap: 8px;
-  }
-
   .lf-field {
-    gap: 4px;
+    gap: 5px;
   }
 
   .lf-field label {
     font-size: 9.5px;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.13em;
   }
 
   .lf-field input,
-  .lf-field textarea,
-  .lf-field select {
-    padding: 10px 12px;
-  }
-
-  .lf-field select {
-    padding-right: 30px;
-    background-position: right 10px center;
+  .lf-field textarea {
+    padding: 11px 12px;
   }
 
   .lf-field textarea {
-    min-height: 62px;
+    min-height: 64px;
   }
 
-  .lf-field-error {
+  .lf-consent {
+    margin-top: 12px;
+    font-size: 12px;
+  }
+
+  .lf-footer {
+    gap: 6px;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .lf-footer-hint {
     font-size: 11.5px;
   }
 
-  .lf-actions {
-    margin-top: 2px;
+  .lf-footer-actions {
+    gap: 8px;
   }
 
-  .lf-submit {
-    padding: 12px 20px;
+  .lf-btn {
+    min-height: 46px;
+    padding: 0 18px;
+    font-size: 13px;
   }
 
   .lf-success {
-    padding: 4px 0 0;
+    padding: 26px 18px 22px;
+  }
+
+  .lf-success-icon {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 14px;
+  }
+
+  .lf-success-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .lf-success .lf-desc {
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+
+  .lf-success-note {
+    margin-bottom: 16px;
+    font-size: 11.5px;
+  }
+
+  .lf-success-actions .lf-btn {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .lf-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lf-progress-label {
+    letter-spacing: 0.03em;
+  }
+
+  .lf-btn {
+    padding: 0 14px;
+  }
+}
+
+@media (max-height: 640px) {
+  .lf-head {
+    padding-top: 14px;
+  }
+
+  .lf-title {
+    margin: 2px 0;
+    font-size: 23px;
+  }
+
+  .lf-desc {
+    margin-bottom: 8px;
+    font-size: 11.5px;
+  }
+
+  .lf-progress {
+    padding-bottom: 10px;
+  }
+
+  .lf-body {
+    padding-top: 12px;
+    padding-bottom: 14px;
+  }
+
+  .lf-footer {
+    gap: 5px;
+    padding-top: 10px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .lf-success {
+    padding-top: 20px;
   }
 
   .lf-success-icon {
     width: 52px;
     height: 52px;
-    margin: 0 auto 12px;
-  }
-
-  .lf-success .lf-title {
-    margin: 6px 0 4px;
-  }
-
-  .lf-success .lf-desc {
-    margin: 0 auto 16px;
+    margin-bottom: 10px;
   }
 }
 
-@media (max-width: 480px) {
-  .lf-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
+/* ---------- Прев’ю вільних вікон у блоці #booking на сторінках ---------- */
+#slots .slots-msg {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 20px 16px;
+  border: 1px dashed currentColor;
+  border-radius: 12px;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
+  opacity: 0.72;
+}
 
-  .lf-submit {
-    width: 100%;
-  }
+#slots .slots-msg--error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  opacity: 0.88;
+}
 
-  .lf-alt {
-    text-align: center;
-  }
+#slots .slots-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid currentColor;
+  border-radius: 100px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#slots .slots-retry:hover {
+  background: currentColor;
+  color: #fffdfa;
+}
+
+#slots .slot:focus-visible,
+#slots .slots-retry:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .lf-overlay,
   .lf-dialog,
+  .lf-step,
+  .lf-success,
+  .lf-success-icon,
+  .lf-btn,
+  .lf-cal-day,
+  .lf-cal-nav,
+  .lf-slot,
+  .lf-progress-fill,
   .lf-close,
-  .lf-submit,
-  .lf-alt {
+  .lf-consent input::after {
     transition: none !important;
+    animation: none !important;
+  }
+
+  .lf-spinner {
+    animation-duration: 2s;
   }
 }
