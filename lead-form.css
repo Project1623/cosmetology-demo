@@ -34,6 +34,10 @@ body.lf-open {
   --lf-error-bg: rgba(180, 73, 58, 0.1);
   --lf-success: #3f6a4c;
   --lf-success-bg: rgba(63, 106, 76, 0.12);
+  --dd-accent: var(--lf-accent);
+  --dd-bg: var(--lf-surface);
+  --dd-ink: var(--lf-ink);
+  --dd-line: var(--lf-line);
 
   position: fixed;
   top: var(--vvo, 0px);
