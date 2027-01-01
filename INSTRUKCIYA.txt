@@ -1,0 +1,36 @@
+ДЕМО-СТОРІНКИ ДЛЯ Б'ЮТІ — інструкція
+
+Що в папці:
+  index.html   — сторінка-огляд із трьома картками
+  nails.html   — шаблон для манікюру
+  brows.html   — шаблон для брів/вій
+  barber.html  — шаблон для барбершопу
+
+КРОК 1. ПЕРЕД ЗАВАНТАЖЕННЯМ (вже зроблено)
+У файлах nails.html, brows.html, barber.html стоїть:
+  <body data-tg="cutzyvibe">
+Це адреса, куди прийде заявка з кнопки «Записатися».
+Заявки приходять у Telegram на @cutzyvibe.
+
+Якщо робите сторінку конкретному клієнту — замініть cutzyvibe
+на його нік без @ в усіх трьох файлах (два місця в кожному).
+
+КРОК 2. GITHUB
+1. github.com → + → New repository
+2. Name: beauty-demos, Public → Create repository
+3. «uploading an existing file» → перетягніть 4 html-файли → Commit changes
+4. Settings → Pages → Source: Deploy from a branch
+5. Branch: main, folder: / (root) → Save
+6. Через 1–2 хв посилання: https://ВАШ_НІК.github.io/beauty-demos/
+
+ВАЖЛИВО
+- завантажуйте самі файли, не папку;
+- index.html має бути в корені;
+- імена файлів не змінюйте;
+- акаунт GitHub має мати підтверджену пошту.
+
+ПЕРЕВІРКА
+Відкрийте посилання в інкогніто. Мають працювати:
+- три картки на головній;
+- вибір вільного часу;
+- кнопка «Записатися» → ваш Telegram.

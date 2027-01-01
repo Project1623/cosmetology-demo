@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOIR Barber — барбершоп · демо</title>
+<meta name="description" content="Стрижка, гоління, борода. Онлайн-запис на вільні вікна.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0B0C; --panel:#121214; --panel-2:#17171A;
+  --line:rgba(237,230,220,.13); --cream:#EDE6DC; --muted:#9A948B;
+  --copper:#BE7A44; --copper-l:#D9A277;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:'Oswald',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+img{max-width:100%;display:block}
+a{color:inherit}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+h1,h2,h3{margin:0;font-weight:500;line-height:.94;letter-spacing:.01em;text-transform:uppercase}
+h1{font-size:clamp(52px,8.4vw,116px)}
+h1 em{font-family:'Cormorant Garamond',serif;font-style:italic;text-transform:none;color:var(--copper-l);font-weight:300}
+h2{font-size:clamp(34px,4.8vw,62px)}
+.eyebrow{font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--copper);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--copper)}
+.lead{color:var(--muted);line-height:1.75;font-size:15.5px;font-family:'Cormorant Garamond',serif;letter-spacing:.01em}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .5s var(--ease),padding .5s var(--ease),box-shadow .5s}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 28px;transition:padding .5s var(--ease)}
+.nav.scrolled{background:rgba(11,11,12,.88);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line)}
+.nav.scrolled .nav-in{padding:13px 28px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo .mark{width:30px;height:30px;border:1px solid var(--copper);display:grid;place-items:center;font-size:12px;color:var(--copper);transform:rotate(45deg)}
+.logo .mark span{transform:rotate(-45deg)}
+.logo b{font-size:19px;letter-spacing:.3em;font-weight:500}
+.logo i{font-style:normal;font-size:8.5px;letter-spacing:.32em;color:var(--muted);display:block;margin-top:2px}
+.menu{display:flex;gap:30px}
+.menu a{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--muted);transition:color .3s}
+.menu a:hover{color:var(--cream)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 28px;border:1px solid var(--copper);background:var(--copper);color:#140D08;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .35s,color .35s,border-color .35s,transform .4s var(--ease);will-change:transform}
+.btn:hover{background:transparent;color:var(--copper-l);border-color:var(--copper-l)}
+.btn .arr{transition:transform .4s var(--ease)}
+.btn:hover .arr{transform:translateX(4px)}
+.btn.outline{background:transparent;color:var(--cream);border-color:rgba(237,230,220,.28)}
+.btn.outline:hover{border-color:var(--cream);background:var(--cream);color:var(--bg)}
+.btn.small{padding:12px 20px;font-size:10.5px}
+.btn.light{background:var(--cream);color:var(--bg);border-color:var(--cream)}
+.btn.light:hover{background:var(--copper);border-color:var(--copper);color:#140D08}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:130px 0 70px;overflow:hidden}
+.hero::before{content:"";position:absolute;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(190,122,68,.22),transparent 68%);filter:blur(50px);top:-160px;right:-120px}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.06fr .94fr;gap:56px;align-items:center;width:100%}
+.hero h1{margin:22px 0 26px}
+.hero .lead{max-width:410px;font-size:17px}
+.actions{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.hero-meta{display:flex;gap:30px;margin-top:44px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap}
+.hero-meta div{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.hero-meta b{display:block;font-family:'Cormorant Garamond',serif;font-size:26px;letter-spacing:0;text-transform:none;color:var(--cream);margin-bottom:4px;font-weight:400}
+.hero-art{position:relative;height:min(74vh,640px)}
+.shot{position:absolute;inset:0;overflow:hidden;background:#1a1a1c;clip-path:polygon(0 0,100% 0,100% 92%,0 100%)}
+.shot img{width:100%;height:100%;object-fit:cover;filter:grayscale(.25) contrast(1.05);transform:scale(1.03);transition:transform 1.8s var(--ease),filter .8s}
+.hero-art:hover .shot img{transform:scale(1.09);filter:grayscale(0) contrast(1.02)}
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,12,.1) 40%,rgba(11,11,12,.75))}
+.badge{position:absolute;z-index:2;left:-22px;bottom:38px;background:var(--panel);border:1px solid var(--line);padding:16px 20px;min-width:190px;animation:float 8s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.badge .t{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--copper)}
+.badge .p{font-family:'Cormorant Garamond',serif;font-size:30px;margin-top:6px}
+.badge .s{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.vertical{position:absolute;right:-42px;top:50%;transform:translateY(-50%) rotate(90deg);font-size:9.5px;letter-spacing:.42em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+/* ticker */
+.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:14px 0;background:var(--panel)}
+.tk{display:flex;width:max-content;animation:slide 40s linear infinite}
+.ticker:hover .tk{animation-play-state:paused}
+.tk span{font-size:13px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);padding:0 24px;white-space:nowrap}
+.tk b{color:var(--copper);font-weight:400;align-self:center;font-size:11px}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+section{padding:104px 0;position:relative}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:52px;flex-wrap:wrap}
+.sec-head .lead{max-width:340px;font-size:15px;line-height:1.7}
+.sec-head h2{margin-top:16px}
+
+/* services list + hovering preview */
+.svc-wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:46px;align-items:start}
+.svc{display:grid;grid-template-columns:44px 1fr auto;gap:18px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line);cursor:pointer;position:relative;transition:padding .45s var(--ease)}
+.svc:first-child{border-top:1px solid var(--line)}
+.svc .n{font-size:10px;letter-spacing:.1em;color:var(--copper)}
+.svc .name{font-size:clamp(22px,2.6vw,32px);letter-spacing:.03em;text-transform:uppercase;transition:color .35s,transform .45s var(--ease)}
+.svc .d{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--muted);margin-top:6px;letter-spacing:.01em;text-transform:none;line-height:1.5}
+.svc .price{font-family:'Cormorant Garamond',serif;font-size:24px;white-space:nowrap;text-align:right}
+.svc .price small{display:block;font-family:'Oswald',sans-serif;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.svc:hover .name{color:var(--copper-l);transform:translateX(6px)}
+.preview{position:sticky;top:100px;aspect-ratio:4/5;background:var(--panel-2);overflow:hidden;border:1px solid var(--line)}
+.preview img{width:100%;height:100%;object-fit:cover;filter:grayscale(.5);opacity:0;transition:opacity .6s var(--ease),transform 1.4s var(--ease);position:absolute;inset:0;transform:scale(1.04)}
+.preview img.on{opacity:1;transform:scale(1)}
+.preview .cap{position:absolute;left:16px;bottom:14px;z-index:2;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--cream);background:rgba(11,11,12,.55);backdrop-filter:blur(6px);padding:8px 12px;border:1px solid var(--line)}
+
+/* about strip */
+.about{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel)}
+.about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.about-img{position:relative;aspect-ratio:16/11;overflow:hidden}
+.about-img img{width:100%;height:100%;object-fit:cover;filter:grayscale(.3);transition:transform 1.6s var(--ease)}
+.about-img:hover img{transform:scale(1.05)}
+.about-img::before{content:"";position:absolute;inset:14px;border:1px solid rgba(237,230,220,.2);z-index:2;pointer-events:none}
+.about p{font-family:'Cormorant Garamond',serif;font-size:clamp(18px,2vw,24px);line-height:1.5;color:#CFC7BC;margin:0 0 20px}
+.about p em{color:var(--copper-l);font-style:italic}
+.sign{display:flex;align-items:center;gap:14px;margin-top:28px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.sign .line{width:38px;height:1px;background:var(--copper)}
+
+/* booking */
+.booking{background:var(--panel);border:1px solid var(--line);padding:clamp(28px,4.6vw,54px);position:relative;overflow:hidden}
+.booking::before{content:"";position:absolute;width:520px;height:520px;background:radial-gradient(circle,rgba(190,122,68,.16),transparent 70%);top:-260px;right:-160px;filter:blur(30px)}
+.b-grid{position:relative;display:grid;grid-template-columns:1fr 1.1fr;gap:50px}
+.booking h2{margin:16px 0 18px}
+.booking .lead{max-width:330px;font-size:16px}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.day .d{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:9px}
+.slot{display:block;width:100%;margin-bottom:7px;padding:11px 0;border:1px solid var(--line);background:transparent;color:var(--cream);font-family:'Oswald',sans-serif;font-size:12.5px;letter-spacing:.06em;cursor:pointer;transition:.3s var(--ease)}
+.slot:hover:not([disabled]){border-color:var(--copper);color:var(--copper-l);transform:translateY(-2px)}
+.slot[disabled]{opacity:.27;cursor:not-allowed;text-decoration:line-through}
+.slot[aria-pressed="true"]{background:var(--copper);border-color:var(--copper);color:#140D08}
+.book-bottom{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:26px;flex-wrap:wrap}
+.book-note{font-family:'Cormorant Garamond',serif;font-size:13.5px;color:var(--muted);max-width:260px;line-height:1.55;margin:0}
+
+/* reviews */
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.review{border:1px solid var(--line);background:var(--panel);padding:26px;transition:transform .5s var(--ease),border-color .4s}
+.review:hover{transform:translateY(-4px);border-color:rgba(190,122,68,.45)}
+.review .stars{color:var(--copper);letter-spacing:3px;font-size:10px}
+.review p{font-family:'Cormorant Garamond',serif;font-size:16px;line-height:1.7;color:#CFC7BC;margin:14px 0 18px}
+.who{display:flex;align-items:center;gap:11px}
+.ava{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3A3027,#6B5138);display:grid;place-items:center;font-size:12px;color:var(--copper-l)}
+.who b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+.who span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:64px 0 90px}
+.foot{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px}
+.foot h4{font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin:0 0 16px;font-weight:400}
+.foot a{display:block;text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#CFC7BC;margin-bottom:11px;transition:.3s}
+.foot a:hover{color:var(--copper-l)}
+.foot .big{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,3.4vw,40px);line-height:1.15;max-width:380px;margin-top:14px;text-transform:none}
+.copy{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:48px;padding-top:22px;border-top:1px solid var(--line);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+.mobile-cta{position:fixed;left:14px;right:14px;bottom:14px;z-index:60;display:none}
+.mobile-cta a{display:flex;justify-content:center;padding:16px;background:var(--copper);color:#140D08;text-decoration:none;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
+.mobile-cta{transition:transform .45s var(--ease),opacity .45s var(--ease)}
+.mobile-cta.is-hidden{transform:translateY(150%);opacity:0;pointer-events:none}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.reveal[data-d="1"]{transition-delay:.08s}
+.reveal[data-d="2"]{transition-delay:.16s}
+
+@media(max-width:980px){
+  .nav-in{padding:18px 20px}
+  .nav.scrolled .nav-in{padding:11px 20px}
+  .hero{min-height:auto;padding:120px 0 50px}
+  .hero-grid{grid-template-columns:1fr;gap:36px}
+  .hero-art{height:58vh}
+  .vertical{display:none}
+  .badge{left:12px;bottom:16px}
+  .menu{display:none}
+  .svc-wrap{grid-template-columns:1fr}
+  .preview{display:none}
+  .about-grid{grid-template-columns:1fr;gap:32px;padding-top:70px!important;padding-bottom:70px!important}
+  .b-grid{grid-template-columns:1fr;gap:32px}
+  .slots{grid-template-columns:repeat(3,1fr)}
+  .reviews{grid-template-columns:1fr}
+  .foot{grid-template-columns:1fr;gap:28px}
+  .mobile-cta{display:block}
+  body{padding-bottom:78px}
+  section{padding:74px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+<link rel="stylesheet" href="lead-form.css">
+</head>
+<body data-tg="cutzyvibe">
+
+<nav class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top">
+      <span class="mark"><span>N</span></span>
+      <span><b>NOIR</b><i>Barbershop · Київ</i></span>
+    </a>
+    <div class="menu">
+      <a href="#services">Послуги</a>
+      <a href="#about">Про нас</a>
+      <a href="#reviews">Відгуки</a>
+      <a href="#booking">Контакти</a>
+    </div>
+    <a class="btn small magnet" href="#booking">Записатися</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow reveal">Стрижка · Гоління · Борода</div>
+      <h1 class="reveal" data-d="1">Твоя<br>стрижка —<br><em>це ритуал</em></h1>
+      <p class="lead reveal" data-d="2">Не конвеєр і не «як минулого разу». Кава, розмова, точна форма — і година, яка належить тільки тобі.</p>
+      <div class="actions reveal" data-d="3">
+        <a class="btn magnet" href="#booking">Обрати час <span class="arr">→</span></a>
+        <a class="btn outline" href="#services">Послуги й ціни</a>
+      </div>
+      <div class="hero-meta reveal" data-d="3">
+        <div><b>7</b>років на Подолі</div>
+        <div><b>4.9</b>оцінка в Google</div>
+        <div><b>45</b>хвилин на візит</div>
+      </div>
+    </div>
+    <div class="hero-art reveal" data-d="2">
+      <div class="shot">
+        <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=85" alt="Барбершоп" fetchpriority="high">
+      </div>
+      <span class="vertical">Kyiv · Podil · Since 2019</span>
+      <div class="badge">
+        <div class="t">Стрижка + борода</div>
+        <div class="p">700 ₴</div>
+        <div class="s">60 хв · кава включена</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <div class="tk">
+    <span>Стрижка</span><b>✦</b><span>Гоління небезпечною бритвою</span><b>✦</b><span>Борода</span><b>✦</b><span>Камуфляж сивини</span><b>✦</b><span>Дитяча стрижка</span><b>✦</b>
+    <span>Стрижка</span><b>✦</b><span>Гоління небезпечною бритвою</span><b>✦</b><span>Борода</span><b>✦</b><span>Камуфляж сивини</span><b>✦</b><span>Дитяча стрижка</span><b>✦</b>
+  </div>
+</div>
+
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow reveal">Прайс</div>
+        <h2 class="reveal" data-d="1">Без «від»<br>і доплат</h2>
+      </div>
+      <p class="lead reveal" data-d="2">Скільки коштує — стільки й платиш. Час фіксований, тож наступний гість не чекає.</p>
+    </div>
+    <div class="svc-wrap">
+      <div>
+        <div class="svc reveal" data-img="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=900&q=80" data-cap="Класична стрижка">
+          <div class="n">01</div>
+          <div><div class="name">Стрижка</div><div class="d">Машинка, ножиці, укладка. Форма під тип обличчя й характер волосся.</div></div>
+          <div class="price">500 ₴<small>45 хв</small></div>
+        </div>
+        <div class="svc reveal" data-img="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900&q=80" data-cap="Гоління">
+          <div class="n">02</div>
+          <div><div class="name">Гоління</div><div class="d">Небезпечна бритва, гарячий рушник, догляд після. Окремий ритуал.</div></div>
+          <div class="price">450 ₴<small>40 хв</small></div>
+        </div>
+        <div class="svc reveal" data-img="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=900&q=80" data-cap="Борода">
+          <div class="n">03</div>
+          <div><div class="name">Борода</div><div class="d">Форма, контур, триммер і бритва. Плюс олія й рекомендації по догляду.</div></div>
+          <div class="price">400 ₴<small>35 хв</small></div>
+        </div>
+        <div class="svc reveal" data-img="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=900&q=80" data-cap="Стрижка + борода">
+          <div class="n">04</div>
+          <div><div class="name">Стрижка + борода</div><div class="d">Повний образ за один візит. Найпопулярніший варіант.</div></div>
+          <div class="price">700 ₴<small>60 хв</small></div>
+        </div>
+        <div class="svc reveal" data-img="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=900&q=80" data-cap="Камуфляж">
+          <div class="n">05</div>
+          <div><div class="name">Камуфляж сивини</div><div class="d">Природний тон без різкого контрасту. Тримається 3–4 тижні.</div></div>
+          <div class="price">600 ₴<small>50 хв</small></div>
+        </div>
+      </div>
+      <div class="preview" id="preview">
+        <img class="on" src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=900&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=900&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=900&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=900&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=900&q=80" alt="">
+        <span class="cap" id="previewCap">Класична стрижка</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="about" id="about">
+  <div class="wrap about-grid" style="padding-top:96px;padding-bottom:96px">
+    <div class="about-img reveal">
+      <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=1000&q=85" alt="Барбершоп NOIR">
+    </div>
+    <div class="reveal" data-d="1">
+      <div class="eyebrow">Про NOIR</div>
+      <h2 style="margin:16px 0 22px">Тут не<br><em class="serif" style="text-transform:none;color:var(--copper-l);font-style:italic">поспішають</em></h2>
+      <p>Два крісла, два барбери, жодної черги. Ми не ставимо по три стрижки на годину — тому ти не сидиш у очікуванні й не виходиш з «майже тим, що просив».</p>
+      <p>Запис — на конкретний час. Прийшов, сів, отримав свою форму. <em>Решта — наша робота.</em></p>
+      <div class="sign"><span class="line"></span>NOIR · Поділ · з 2019</div>
+    </div>
+  </div>
+</div>
+
+<section id="booking">
+  <div class="wrap">
+    <div class="booking reveal">
+      <div class="b-grid">
+        <div>
+          <div class="eyebrow">Онлайн-запис</div>
+          <h2>Вільні вікна<br>на тиждень</h2>
+          <p class="lead">Обери час — підтвердимо в Telegram за 15 хвилин. Якщо вікно зайняте, запропонуємо найближче.</p>
+          <div style="display:flex;gap:26px;margin-top:32px;flex-wrap:wrap">
+            <div><div style="font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)">Адреса</div><div style="margin-top:6px;font-size:13.5px;letter-spacing:.04em">вул. Верхній Вал, 28<br>Поділ, Київ</div></div>
+            <div><div style="font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)">Графік</div><div style="margin-top:6px;font-size:13.5px;letter-spacing:.04em">Пн–Сб · 10:00–21:00<br>Нд — 11:00–18:00</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="slots" id="slots" aria-label="Вільні вікна"></div>
+          <div class="book-bottom">
+            <p class="book-note">Демо-запис. У робочій версії час приходить вам у Telegram і календар.</p>
+            <a class="btn light magnet" id="bookBtn" href="https://t.me/cutzyvibe" target="_blank" rel="noopener" data-service="Стрижка / борода">Записатися <span class="arr">→</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="reviews" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow reveal">Відгуки</div><h2 class="reveal" data-d="1">Кажуть гості</h2></div>
+    </div>
+    <div class="reviews">
+      <div class="review reveal"><div class="stars">★★★★★</div><p>«Записався на 19:00, прийшов — крісло вже вільне. За 45 хвилин зробили рівно те, що просив, без „а давай коротше“».</p><div class="who"><div class="ava">Д</div><div><b>Дмитро</b><span>постійний гість</span></div></div></div>
+      <div class="review reveal" data-d="1"><div class="stars">★★★★★</div><p>«Гоління небезпечною — окремий кайф. Гарячий рушник, тиша, нормальна розмова. Ходжу раз на два тижні».</p><div class="who"><div class="ava">О</div><div><b>Олексій</b><span>гість</span></div></div></div>
+      <div class="review reveal" data-d="2"><div class="stars">★★★★★</div><p>«Нарешті місце, де не треба пояснювати, що таке „трохи коротше зверху“. Все видно на сторінці, все чітко».</p><div class="who"><div class="ava">А</div><div><b>Артем</b><span>перший візит</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="eyebrow">NOIR Barbershop</div>
+        <div class="big">Заходь —<br>ти вже записаний.</div>
+      </div>
+      <div>
+        <h4>Контакти</h4>
+        <a href="tel:+380670000000">+380 67 000 00 00</a>
+        <a href="https://t.me/cutzyvibe" target="_blank" rel="noopener" data-tg-link>Telegram</a>
+        <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div>
+        <h4>Адреса</h4>
+        <a href="#booking">Київ, вул. Верхній Вал, 28</a>
+        <a href="#booking">Поділ</a>
+        <a href="#booking">Пн–Сб · 10:00–21:00</a>
+      </div>
+    </div>
+    <div class="copy"><span>© 2026 NOIR · демо-сторінка</span><span>Фото: Unsplash · дизайн: M/Studio</span></div>
+  </div>
+</footer>
+
+<div class="mobile-cta"><a href="#booking">Обрати вільний час →</a></div>
+
+<script>
+(function(){
+  var TG = document.body.dataset.tg || 'cutzyvibe';
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var nav = document.getElementById('nav');
+  var onScroll = function(){ nav.classList.toggle('scrolled', scrollY > 40); };
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function(en){
+      en.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.12, rootMargin:'0px 0px -60px 0px'});
+    els.forEach(function(el){ io.observe(el); });
+  } else els.forEach(function(el){ el.classList.add('in'); });
+
+  // service hover preview
+  var prev = document.getElementById('preview');
+  var imgs = prev ? prev.querySelectorAll('img') : [];
+  var cap = document.getElementById('previewCap');
+  document.querySelectorAll('.svc').forEach(function(row, idx){
+    row.addEventListener('mouseenter', function(){
+      imgs.forEach(function(im){ im.classList.remove('on'); });
+      if (imgs[idx]) imgs[idx].classList.add('on');
+      if (cap) cap.textContent = row.dataset.cap || '';
+    });
+    row.addEventListener('focus', function(){ if(imgs[idx]) imgs[idx].classList.add('on'); });
+  });
+
+  // slots
+  var days = [
+    {d:'Пн', t:['10:00','12:00','15:00','18:30']},
+    {d:'Вт', t:['11:00','13:30','16:30','20:00']},
+    {d:'Ср', t:['10:30','12:30','17:00','19:30']},
+    {d:'Чт', t:['10:00','14:00','16:00','18:00']},
+    {d:'Пт', t:['11:30','13:00','17:30','20:00']},
+    {d:'Сб', t:['10:00','12:30','15:00']}
+  ];
+  var busy = {'Вт-13:30':1,'Ср-17:00':1,'Чт-14:00':1,'Пт-17:30':1,'Сб-12:30':1};
+  var chosen = '';
+  var slots = document.getElementById('slots');
+  var bookBtn = document.getElementById('bookBtn');
+  days.forEach(function(day){
+    var col = document.createElement('div'); col.className = 'day';
+    col.innerHTML = '<div class="d">'+day.d+'</div>';
+    day.t.forEach(function(t){
+      var b = document.createElement('button');
+      b.className = 'slot'; b.type = 'button'; b.textContent = t;
+      if (busy[day.d+'-'+t]) b.disabled = true;
+      b.addEventListener('click', function(){
+        slots.querySelectorAll('.slot').forEach(function(s){ s.setAttribute('aria-pressed','false'); });
+        b.setAttribute('aria-pressed','true');
+        chosen = day.d + ', ' + t;
+        bookBtn.dataset.slot = chosen;
+        bookBtn.innerHTML = 'Записатися на ' + chosen + ' <span class="arr">→</span>';
+      });
+      col.appendChild(b);
+    });
+    slots.appendChild(col);
+  });
+
+  // Заявка надсилається через модальну форму (lead-form.js) на /api/send-lead.
+  document.querySelectorAll('[data-tg-link]').forEach(function(a){
+    a.href = 'https://t.me/'+TG; a.target = '_blank'; a.rel = 'noopener';
+  });
+
+  if (!reduce && matchMedia('(hover:hover)').matches) {
+    document.querySelectorAll('.magnet').forEach(function(el){
+      el.addEventListener('pointermove', function(e){
+        var r = el.getBoundingClientRect();
+        el.style.transform = 'translate('+((e.clientX-r.left-r.width/2)*.1)+'px,'+((e.clientY-r.top-r.height/2)*.18)+'px)';
+      });
+      el.addEventListener('pointerleave', function(){ el.style.transform = ''; });
+    });
+  }
+  // ховаємо плаваючу кнопку на екрані запису, щоб не перекривала форму
+  var cta = document.querySelector('.mobile-cta');
+  var bookSec = document.getElementById('booking');
+  if (cta && bookSec && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function(en){
+      en.forEach(function(e){ cta.classList.toggle('is-hidden', e.isIntersecting); });
+    }, {threshold:.15}).observe(bookSec);
+  }
+})();
+</script>
+<script src="lead-form.js"></script>
+</body>
+</html>

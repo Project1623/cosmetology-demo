@@ -1,0 +1,13 @@
+# Локальні змінні оточення (не комітити)
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# Залежності та службові файли
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

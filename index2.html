@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демо-сторінки для б'юті — 3 шаблони</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0D0C0B; --panel:#141210; --line:rgba(237,231,222,.12);
+  --cream:#EDE7DE; --muted:#9A9288; --copper:#C2703D;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header{padding:44px 0 30px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{font-family:'Cormorant Garamond',serif;font-size:30px;letter-spacing:.02em}
+.brand span{color:var(--copper);font-style:italic}
+.eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(44px,7vw,86px);line-height:.98;margin:18px 0 14px;letter-spacing:-.01em}
+h1 em{color:var(--copper)}
+.lead{color:var(--muted);max-width:560px;font-size:16px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:56px 0 80px}
+.card{position:relative;display:block;text-decoration:none;color:inherit;border:1px solid var(--line);background:var(--panel);overflow:hidden;transition:transform .6s cubic-bezier(.16,1,.3,1),border-color .4s}
+.card:hover{transform:translateY(-6px);border-color:rgba(194,112,61,.5)}
+.card .shot{aspect-ratio:4/5;overflow:hidden;position:relative}
+.card img{width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.02);transition:transform 1s cubic-bezier(.16,1,.3,1);will-change:transform}
+.card:hover img{transform:scale(1.06)}
+.card .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(13,12,11,.92) 100%)}
+.card .body{position:absolute;left:0;right:0;bottom:0;padding:24px}
+.card .tag{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--copper)}
+.card h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:30px;margin:8px 0 4px}
+.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.card .go{margin-top:16px;display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--cream)}
+.card .go svg{transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.card:hover .go svg{transform:translateX(6px)}
+.note{border-top:1px solid var(--line);padding:28px 0 60px;color:var(--muted);font-size:13px;line-height:1.8;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.note b{color:var(--cream);font-weight:500}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.note{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Демо для розсилки · 2026</div>
+      <h1>Три сторінки,<br>які <em>продають запис</em></h1>
+    </div>
+    <div class="brand">M<span>/</span> STUDIO</div>
+  </header>
+  <p class="lead">Кожна сторінка — один файл. Відкривається з телефона, нічого не треба встановлювати. Усередині: послуги з цінами, роботи, вільні вікна й кнопка запису в Telegram.</p>
+
+  <div class="grid">
+    <a class="card" href="nails.html">
+      <div class="shot">
+        <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?w=900&q=80" alt="Манікюр">
+        <div class="veil"></div>
+      </div>
+      <div class="body">
+        <div class="tag">Шаблон 01 · світлий</div>
+        <h2>Nail Atelier</h2>
+        <p>Манікюр, педикюр, дизайн. Ніжна типографіка, бездоганні лінії.</p>
+        <span class="go">Відкрити демо <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor"/></svg></span>
+      </div>
+    </a>
+    <a class="card" href="brows.html">
+      <div class="shot">
+        <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&q=80" alt="Вії та брови">
+        <div class="veil"></div>
+      </div>
+      <div class="body">
+        <div class="tag">Шаблон 02 · ніжний</div>
+        <h2>Lash & Brow</h2>
+        <p>Брови, вії, ламінування. Галерея робіт, м'яка палітра й акуратні деталі.</p>
+        <span class="go">Відкрити демо <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor"/></svg></span>
+      </div>
+    </a>
+    <a class="card" href="barber.html">
+      <div class="shot">
+        <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900&q=80" alt="Барбершоп">
+        <div class="veil"></div>
+      </div>
+      <div class="body">
+        <div class="tag">Шаблон 03 · темний</div>
+        <h2>Noir Barber</h2>
+        <p>Стрижки й гоління. Контраст, мідь, велика типографіка.</p>
+        <span class="go">Відкрити демо <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor"/></svg></span>
+      </div>
+    </a>
+  </div>
+
+  <div class="note">
+    <div><b>Що міняти перед відправкою:</b><br>ім'я, місто, телефон і Telegram-нік у файлі. Фото — свої, з профілю клієнта. Ціни — реальні.</div>
+    <div><b>Що це не замінює:</b><br>домен і хостинг, багато сторінок, SEO, оплати, CRM. Це вже платна робота після «так».</div>
+  </div>
+</div>
+</body>
+</html>
