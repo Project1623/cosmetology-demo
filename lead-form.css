@@ -1,7 +1,8 @@
 /* Модальна форма заявки. Кольори й шрифти підставляються зі змінних сторінки у lead-form.js */
 html.lf-open,
-html.lf-open body {
-  overflow: hidden;
+body.lf-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
 .lf-overlay,
@@ -45,6 +46,7 @@ html.lf-open body {
   background: var(--lf-overlay-bg);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
+  overscroll-behavior: contain;
   color: var(--lf-ink);
   font-family: var(--lf-body);
   opacity: 0;
@@ -132,25 +134,40 @@ html.lf-open body {
   line-height: 1.65;
 }
 
-.lf-slot {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0 0 18px;
-  padding: 10px 14px;
-  border: 1px solid var(--lf-line);
-  border-radius: var(--lf-field-radius);
-  background: var(--lf-surface-2);
-  color: var(--lf-ink);
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-
-.lf-slot[hidden] {
+.lf-form-view[hidden],
+.lf-success[hidden],
+.lf-summary[hidden],
+.lf-badge[hidden],
+.lf-field-error[hidden],
+.lf-status[hidden] {
   display: none;
 }
 
-.lf-slot::before {
+.lf-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.lf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px 13px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-btn-radius);
+  background: var(--lf-surface-2);
+  color: var(--lf-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.lf-badge::before {
   content: "";
   flex: 0 0 auto;
   width: 6px;
@@ -195,7 +212,7 @@ html.lf-open body {
   background: var(--lf-surface-2);
   color: var(--lf-ink);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
@@ -227,6 +244,61 @@ html.lf-open body {
 .lf-field input[aria-invalid="true"],
 .lf-field textarea[aria-invalid="true"] {
   border-color: var(--lf-error);
+  background: var(--lf-error-bg);
+}
+
+.lf-field input[aria-invalid="true"]:focus,
+.lf-field textarea[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px var(--lf-error-bg);
+}
+
+.lf-field-error {
+  margin: 0;
+  color: var(--lf-error);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.lf-hp {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lf-success {
+  padding: 12px 0 2px;
+  text-align: center;
+}
+
+.lf-success-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 4px auto 20px;
+  border: 1px solid var(--lf-success-bg);
+  border-radius: 50%;
+  background: var(--lf-success-bg);
+  color: var(--lf-success);
+}
+
+.lf-success .lf-title {
+  margin: 10px 0 8px;
+  padding-right: 0;
+}
+
+.lf-success .lf-desc {
+  max-width: 32ch;
+  margin: 0 auto 24px;
+}
+
+.lf-success .lf-submit {
+  min-width: 160px;
 }
 
 .lf-status {
@@ -335,13 +407,6 @@ html.lf-open body {
 
   .lf-alt {
     text-align: center;
-  }
-}
-
-@media (max-width: 640px) {
-  .lf-field input,
-  .lf-field textarea {
-    font-size: 16px;
   }
 }
 

@@ -80,39 +80,67 @@
   overlay.innerHTML = [
     '<div class="lf-dialog" role="dialog" aria-modal="true" aria-labelledby="lf-title" aria-describedby="lf-desc" tabindex="-1">',
       '<button class="lf-close" type="button" aria-label="Закрити форму" data-lead-close>&times;</button>',
-      '<div class="lf-eyebrow">Онлайн-запис</div>',
-      '<h2 class="lf-title" id="lf-title">Залишити заявку</h2>',
-      '<p class="lf-desc" id="lf-desc">Оберіть час у розкладі або просто залиште контакт — я зв\'яжуся з вами в Telegram і підтверджу запис.</p>',
-      '<div class="lf-slot" data-lead-slot hidden></div>',
-      '<form class="lf-form" data-lead-form novalidate>',
-        '<div class="lf-field">',
-          '<label for="lf-name">Ім\'я</label>',
-          '<input id="lf-name" name="name" type="text" autocomplete="name" placeholder="Як до вас звертатися" maxlength="100" required>',
+      '<div class="lf-form-view" data-lead-form-view>',
+        '<div class="lf-eyebrow">Онлайн-запис</div>',
+        '<h2 class="lf-title" id="lf-title">Залишити заявку</h2>',
+        '<p class="lf-desc" id="lf-desc">Оберіть час у розкладі або просто залиште контакт — я зв\'яжуся з вами в Telegram і підтверджу запис.</p>',
+        '<div class="lf-summary" data-lead-summary hidden>',
+          '<span class="lf-badge" data-lead-service hidden></span>',
+          '<span class="lf-badge lf-badge-time" data-lead-slot hidden></span>',
         '</div>',
-        '<div class="lf-field">',
-          '<label for="lf-contact">Телефон або Telegram</label>',
-          '<input id="lf-contact" name="contact" type="text" autocomplete="tel" placeholder="+380… або @nickname" maxlength="200" required>',
+        '<form class="lf-form" data-lead-form novalidate>',
+          '<div class="lf-field">',
+            '<label for="lf-name">Ім\'я</label>',
+            '<input id="lf-name" name="name" type="text" autocomplete="name" placeholder="Як до вас звертатися" maxlength="120" required aria-describedby="lf-name-error">',
+            '<p class="lf-field-error" id="lf-name-error" data-lead-error="name" role="alert" hidden></p>',
+          '</div>',
+          '<div class="lf-field">',
+            '<label for="lf-contact">Телефон або Telegram</label>',
+            '<input id="lf-contact" name="contact" type="text" autocomplete="tel" placeholder="+380… або @nickname" maxlength="120" required aria-describedby="lf-contact-error">',
+            '<p class="lf-field-error" id="lf-contact-error" data-lead-error="contact" role="alert" hidden></p>',
+          '</div>',
+          '<div class="lf-field">',
+            '<label for="lf-message">Коментар <span>необов\'язково</span></label>',
+            '<textarea id="lf-message" name="message" rows="3" placeholder="Побажання до запису" maxlength="800"></textarea>',
+          '</div>',
+          '<div class="lf-hp" aria-hidden="true">',
+            '<label for="lf-website">Website</label>',
+            '<input id="lf-website" name="website" type="text" tabindex="-1" autocomplete="off" data-lead-website>',
+          '</div>',
+          '<p class="lf-status" data-lead-status role="status" aria-live="polite"></p>',
+          '<div class="lf-actions">',
+            '<button class="lf-submit" type="submit" data-lead-submit>Надіслати заявку</button>',
+            '<a class="lf-alt" data-lead-telegram href="https://t.me/cutzyvibe" target="_blank" rel="noopener">Написати в Telegram</a>',
+          '</div>',
+        '</form>',
+      '</div>',
+      '<div class="lf-success" data-lead-success hidden>',
+        '<div class="lf-success-icon" aria-hidden="true">',
+          '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
         '</div>',
-        '<div class="lf-field">',
-          '<label for="lf-message">Коментар <span>необов\'язково</span></label>',
-          '<textarea id="lf-message" name="message" rows="3" placeholder="Послуга, побажання, зручний час" maxlength="1500"></textarea>',
-        '</div>',
-        '<p class="lf-status" data-lead-status role="status" aria-live="polite"></p>',
-        '<div class="lf-actions">',
-          '<button class="lf-submit" type="submit" data-lead-submit>Надіслати заявку</button>',
-          '<a class="lf-alt" data-lead-telegram href="#" target="_blank" rel="noopener">Написати в Telegram</a>',
-        '</div>',
-      '</form>',
+        '<div class="lf-eyebrow">Заявка прийнята</div>',
+        '<h2 class="lf-title" id="lf-success-title">Заявку надіслано!</h2>',
+        '<p class="lf-desc">Ми скоро зв\'яжемося з вами.</p>',
+        '<button class="lf-submit" type="button" data-lead-success-close>Закрити</button>',
+      '</div>',
     '</div>'
   ].join('');
 
+  var formView = overlay.querySelector('[data-lead-form-view]');
+  var successView = overlay.querySelector('[data-lead-success]');
+  var successCloseBtn = overlay.querySelector('[data-lead-success-close]');
   var form = overlay.querySelector('[data-lead-form]');
   var closeBtn = overlay.querySelector('[data-lead-close]');
+  var summaryEl = overlay.querySelector('[data-lead-summary]');
+  var serviceEl = overlay.querySelector('[data-lead-service]');
   var slotEl = overlay.querySelector('[data-lead-slot]');
   var statusEl = overlay.querySelector('[data-lead-status]');
   var nameInput = overlay.querySelector('#lf-name');
   var contactInput = overlay.querySelector('#lf-contact');
   var messageInput = overlay.querySelector('#lf-message');
+  var websiteInput = overlay.querySelector('[data-lead-website]');
+  var nameError = overlay.querySelector('[data-lead-error="name"]');
+  var contactError = overlay.querySelector('[data-lead-error="contact"]');
   var submitBtn = overlay.querySelector('[data-lead-submit]');
   var telegramLink = overlay.querySelector('[data-lead-telegram]');
 
@@ -157,6 +185,48 @@
     else statusEl.removeAttribute('data-state');
   }
 
+  function setFieldError(field, text) {
+    var input = field === 'name' ? nameInput : contactInput;
+    var errorEl = field === 'name' ? nameError : contactError;
+    if (text) {
+      input.setAttribute('aria-invalid', 'true');
+      errorEl.textContent = text;
+      errorEl.hidden = false;
+    } else {
+      input.removeAttribute('aria-invalid');
+      errorEl.textContent = '';
+      errorEl.hidden = true;
+    }
+  }
+
+  function clearFieldErrors() {
+    setFieldError('name', '');
+    setFieldError('contact', '');
+  }
+
+  function updateSummary() {
+    var service = (bookBtn.dataset.service || '').trim();
+    var slot = (bookBtn.dataset.slot || '').trim();
+
+    if (service) {
+      serviceEl.textContent = 'Послуга: ' + service;
+      serviceEl.hidden = false;
+    } else {
+      serviceEl.textContent = '';
+      serviceEl.hidden = true;
+    }
+
+    if (slot) {
+      slotEl.textContent = 'Обраний час: ' + slot;
+      slotEl.hidden = false;
+    } else {
+      slotEl.textContent = '';
+      slotEl.hidden = true;
+    }
+
+    summaryEl.hidden = !service && !slot;
+  }
+
   function onKeydown(ev) {
     if (ev.key === 'Escape' || ev.key === 'Esc') {
       ev.preventDefault();
@@ -166,7 +236,7 @@
     if (ev.key !== 'Tab') return;
 
     var items = Array.prototype.filter.call(overlay.querySelectorAll(focusableSelector), function (el) {
-      return !el.disabled && el.offsetParent !== null;
+      return !el.disabled && el.tabIndex >= 0 && el.offsetParent !== null;
     });
     if (!items.length) return;
 
@@ -190,27 +260,19 @@
     }
     if (!overlay.hidden && overlay.classList.contains('is-open')) return;
 
-    if (form.dataset.sent === '1') {
-      form.reset();
-      delete form.dataset.sent;
+    if (!successView.hidden) {
+      successView.hidden = true;
+      formView.hidden = false;
     }
-    nameInput.removeAttribute('aria-invalid');
-    contactInput.removeAttribute('aria-invalid');
+    clearFieldErrors();
     setStatus('', '');
-
-    var slot = (bookBtn.dataset.slot || '').trim();
-    if (slot) {
-      slotEl.textContent = 'Обраний час: ' + slot;
-      slotEl.hidden = false;
-    } else {
-      slotEl.textContent = '';
-      slotEl.hidden = true;
-    }
+    updateSummary();
 
     lastFocus = document.activeElement;
     overlay.style.pointerEvents = '';
     overlay.hidden = false;
     document.documentElement.classList.add('lf-open');
+    document.body.classList.add('lf-open');
     document.addEventListener('keydown', onKeydown);
 
     requestAnimationFrame(function () {
@@ -227,6 +289,7 @@
     overlay.classList.remove('is-open');
     overlay.style.pointerEvents = 'none';
     document.documentElement.classList.remove('lf-open');
+    document.body.classList.remove('lf-open');
     document.removeEventListener('keydown', onKeydown);
 
     if (closeTimer) clearTimeout(closeTimer);
@@ -237,58 +300,51 @@
     }, reduceMotion ? 0 : 220);
   }
 
-  async function submitLeadForm({ name, contact, message, submitBtn: button, statusEl: status }) {
+  async function submitLeadForm(data) {
+    var button = data.submitBtn;
     var originalText = button ? button.textContent : '';
     if (button) {
       button.disabled = true;
       button.textContent = 'Відправка...';
     }
-    if (status) {
-      status.textContent = '';
-      status.removeAttribute('data-state');
-    }
+    setStatus('', '');
 
     try {
       var res = await fetch('/api/send-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: name,
-          contact: contact,
-          message: message,
-          page: window.location.pathname
+          name: data.name,
+          contact: data.contact,
+          service: data.service,
+          slot: data.slot,
+          message: data.message,
+          page: window.location.pathname,
+          website: data.website
         })
       });
 
-      var data = {};
+      var payload = {};
       try {
-        data = await res.json();
+        payload = await res.json();
       } catch (parseError) {
-        data = {};
+        payload = {};
       }
       if (!res.ok) {
         var fallback = (res.status === 404 || res.status === 405)
           ? 'Сервіс заявок недоступний. Напишіть, будь ласка, у Telegram.'
           : 'Помилка відправки';
-        throw new Error(data.error || fallback);
+        throw new Error(payload.error || fallback);
       }
-      if (data.ok !== true) {
+      if (payload.ok !== true) {
         throw new Error('Сервіс заявок недоступний. Напишіть, будь ласка, у Telegram.');
-      }
-
-      if (status) {
-        status.textContent = 'Дякуємо! Заявку надіслано.';
-        status.setAttribute('data-state', 'success');
       }
       return true;
     } catch (err) {
-      if (status) {
-        var text = (err && err.message && !(err instanceof TypeError))
-          ? err.message
-          : 'Щось пішло не так. Спробуйте ще раз або напишіть у Telegram.';
-        status.textContent = text;
-        status.setAttribute('data-state', 'error');
-      }
+      var text = (err && err.message && !(err instanceof TypeError))
+        ? err.message
+        : 'Щось пішло не так. Спробуйте ще раз або напишіть у Telegram.';
+      setStatus(text, 'error');
       return false;
     } finally {
       if (button) {
@@ -298,12 +354,46 @@
     }
   }
 
+  function resetFormState() {
+    form.reset();
+    clearFieldErrors();
+    setStatus('', '');
+  }
+
+  function showSuccess() {
+    resetFormState();
+    formView.hidden = true;
+    successView.hidden = false;
+    window.setTimeout(function () {
+      if (!overlay.hidden) successCloseBtn.focus();
+    }, reduceMotion ? 0 : 60);
+  }
+
+  function charLength(value) {
+    return Array.from(String(value)).length;
+  }
+
+  function validateContact(value) {
+    var contact = value.trim();
+    if (charLength(contact) < 5) {
+      return 'Вкажіть телефон або @telegram (мінімум 5 символів).';
+    }
+    var isTelegram = /^@[A-Za-z0-9_]{4,}$/.test(contact);
+    var digits = (contact.match(/\d/g) || []).length;
+    var isPhone = /^[+\d(][\d\s\-().]*$/.test(contact) && digits >= 5;
+    if (!isTelegram && !isPhone) {
+      return 'Вкажіть телефон або @telegram у коректному форматі.';
+    }
+    return '';
+  }
+
   bookBtn.addEventListener('click', function (ev) {
     ev.preventDefault();
     openModal();
   });
 
   closeBtn.addEventListener('click', closeModal);
+  successCloseBtn.addEventListener('click', closeModal);
 
   overlay.addEventListener('mousedown', function (ev) {
     if (ev.target === overlay) closeModal();
@@ -317,50 +407,48 @@
     var contact = contactInput.value.trim();
     var comment = messageInput.value.trim();
 
-    nameInput.removeAttribute('aria-invalid');
-    contactInput.removeAttribute('aria-invalid');
+    clearFieldErrors();
+    setStatus('', '');
 
-    if (name.length < 2) {
-      nameInput.setAttribute('aria-invalid', 'true');
-      setStatus('Вкажіть ім\'я (мінімум 2 символи).', 'error');
-      nameInput.focus();
-      return;
+    var firstInvalid = null;
+    if (charLength(name) < 2) {
+      setFieldError('name', 'Вкажіть ім\'я (мінімум 2 символи).');
+      firstInvalid = firstInvalid || nameInput;
     }
-    if (contact.length < 3) {
-      contactInput.setAttribute('aria-invalid', 'true');
-      setStatus('Вкажіть телефон або Telegram (мінімум 3 символи).', 'error');
-      contactInput.focus();
+
+    var contactErrorText = validateContact(contact);
+    if (contactErrorText) {
+      setFieldError('contact', contactErrorText);
+      firstInvalid = firstInvalid || contactInput;
+    }
+
+    if (firstInvalid) {
+      firstInvalid.focus();
       return;
     }
 
     var service = (bookBtn.dataset.service || '').trim();
     var slot = (bookBtn.dataset.slot || '').trim();
-    var lines = [];
-    if (service) lines.push('Послуга: ' + service);
-    if (slot) lines.push('Бажаний час: ' + slot);
-    if (comment) lines.push('Коментар: ' + comment);
 
     isSubmitting = true;
     var ok = await submitLeadForm({
       name: name,
       contact: contact,
-      message: lines.join('\n'),
-      submitBtn: submitBtn,
-      statusEl: statusEl
+      service: service,
+      slot: slot,
+      message: comment,
+      website: websiteInput.value,
+      submitBtn: submitBtn
     });
     isSubmitting = false;
 
-    if (ok) {
-      form.dataset.sent = '1';
-      form.reset();
-      nameInput.removeAttribute('aria-invalid');
-      contactInput.removeAttribute('aria-invalid');
-    }
+    if (ok) showSuccess();
   });
 
   [nameInput, contactInput].forEach(function (input) {
     input.addEventListener('input', function () {
-      input.removeAttribute('aria-invalid');
+      var field = input === nameInput ? 'name' : 'contact';
+      setFieldError(field, '');
       if (statusEl.getAttribute('data-state') === 'error') setStatus('', '');
     });
   });
