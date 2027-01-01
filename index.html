@@ -194,8 +194,9 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:60px 0 90px}
   .reveal{opacity:1;transform:none}
 }
 </style>
+<link rel="stylesheet" href="lead-form.css">
 </head>
-<body data-tg="Cutzy_vibee">
+<body data-tg="cutzyvibe">
 
 <nav class="nav" id="nav">
   <div class="wrap nav-in">
@@ -333,7 +334,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:60px 0 90px}
           <div class="slots" id="slots" aria-label="Вільні вікна"></div>
           <div class="book-bottom">
             <p class="book-note">Демо-запис. У робочій версії час приходить вам у Telegram і календар.</p>
-            <a class="btn light magnet" id="bookBtn" href="#">Записатися <span class="arr">→</span></a>
+            <a class="btn light magnet" id="bookBtn" href="#" data-service="Чистка / догляд">Записатися <span class="arr">→</span></a>
           </div>
         </div>
       </div>
@@ -383,7 +384,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:60px 0 90px}
 <script>
 
 (function(){
-  var TG = document.body.dataset.tg || 'Cutzy_vibee';
+  var TG = document.body.dataset.tg || 'cutzyvibe';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var nav = document.getElementById('nav');
   var onScroll = function(){ nav.classList.toggle('scrolled', scrollY > 40); };
@@ -437,6 +438,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:60px 0 90px}
         slots.querySelectorAll('.slot').forEach(function(s){ s.setAttribute('aria-pressed','false'); });
         b.setAttribute('aria-pressed','true');
         chosen = day.d + ', ' + t;
+        bookBtn.dataset.slot = chosen;
         bookBtn.innerHTML = 'Записатися на ' + chosen + ' <span class="arr">→</span>';
       });
       col.appendChild(b);
@@ -444,14 +446,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:60px 0 90px}
     slots.appendChild(col);
   });
 
-  function link(text){ return 'https://t.me/'+TG+'?text='+encodeURIComponent(text); }
-  bookBtn.addEventListener('click', function(ev){
-    ev.preventDefault();
-    var text = chosen
-      ? 'Добрий день! Хочу записатися на ' + chosen + ' (демо-сторінка).'
-      : 'Добрий день! Хочу записатися на чистку або догляд. Підкажіть вільні вікна.';
-    window.open(link(text), '_blank', 'noopener');
-  });
+  // Заявка надсилається через модальну форму (lead-form.js) на /api/send-lead.
   document.querySelectorAll('[data-tg-link]').forEach(function(a){
     a.href = 'https://t.me/'+TG; a.target = '_blank'; a.rel = 'noopener';
   });
@@ -476,5 +471,6 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:60px 0 90px}
   }
 })();
 </script>
+<script src="lead-form.js"></script>
 </body>
 </html>
