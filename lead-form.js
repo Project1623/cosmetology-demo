@@ -337,7 +337,6 @@
   var closeTimer = null;
   var lastFocus = null;
   var liveValidation = false;
-  var preferredServiceId = null;
 
   /* ---------- Дрібні helpers ---------- */
   function escapeHtml(value) {
@@ -1489,9 +1488,16 @@
     }
   }
 
+  function hasChosenService() {
+    return !!(state.serviceId && BD.getService(siteKey, state.serviceId));
+  }
+
   function goToStep(step) {
     if (state.submitting) return;
     if (step < 1 || step > 3) return;
+    // Не можна перейти до дати/контактів, доки клієнт самостійно не обрав послугу.
+    if (!hasChosenService()) step = 1;
+    else if (step === 3 && (!state.date || !state.time)) step = state.date ? 2 : 1;
     if (step !== 3) clearStatus();
     if (step !== 2) clearSlotError();
     if (step !== 1) setServiceError('');
@@ -1522,41 +1528,36 @@
     }
     setViewportHeight();
 
-    var wanted = opts.serviceId || preferredServiceId || bookBtn.getAttribute('data-service-id') || state.serviceId;
-    var svc = wanted ? BD.getService(siteKey, wanted) : null;
-    if (!svc) svc = BD.getService(siteKey, state.serviceId) || BD.getDefaultService(siteKey);
-    if (svc && svc.id !== state.serviceId) {
-      var hadService = !!state.serviceId;
-      state.serviceId = svc.id;
-      if (hadService) {
-        state.time = null;
-        state.pendingTime = null;
-        if (state.date) state.timeNotice = 'Послугу змінено — оберіть час ще раз, будь ласка.';
-      }
-      // Доступність іншої послуги інша: скидаємо кеш календаря й швидких дат.
-      resetQuick();
-    }
+    // Послугу клієнт завжди обирає самостійно на кроці 1. Не підставляємо автоматично
+    // ні послугу за замовчуванням («Чистка обличчя»), ні послугу з картки/кнопки на сторінці.
+    // Зберігаємо лише той вибір, який клієнт уже зробив у поточному процесі бронювання.
+    if (state.serviceId && !BD.getService(siteKey, state.serviceId)) state.serviceId = null;
     syncServiceCards();
 
     if (opts.date && BD.isValidDateStr(opts.date)) {
       var b = bounds();
       if (opts.date >= b.today && opts.date <= b.maxDate) {
-        if (state.date !== opts.date) {
-          state.day = null;
-          state.dayServiceId = null;
-          state.dayError = '';
-          if (!opts.time) state.time = null;
-        }
+        // Дата/час із превʼю — це нове побажання: скидаємо кеш дня, щоб loadDay
+        // на кроці 2 застосував pendingTime саме для обраної клієнтом послуги.
+        state.day = null;
+        state.dayServiceId = null;
+        state.dayError = '';
+        dayRid += 1;
+        if (opts.time || state.date !== opts.date) state.time = null;
         state.date = opts.date;
         state.pendingTime = opts.time || null;
-        if (opts.time) state.time = null;
         state.month = BD.monthOf(opts.date);
         state.timeNotice = '';
       }
     }
 
-    var startStep = opts.step === 2 && state.date ? 2 : (state.step || 1);
-    if (startStep === 3 && (!state.date || !state.time)) startStep = state.date ? 2 : 1;
+    // Крок 1 не можна пропустити без явно обраної послуги; крок 3 — без дати й часу.
+    var hasService = hasChosenService();
+    var requestedStep = opts.step === 1 || opts.step === 2 || opts.step === 3 ? opts.step : (state.step || 1);
+    var startStep = requestedStep;
+    if (startStep === 2 && !(hasService && (state.date || opts.date))) startStep = 1;
+    if (startStep === 3 && !(hasService && state.date && state.time)) startStep = hasService && state.date ? 2 : 1;
+    if (!hasService) startStep = 1;
     if (startStep < 1 || startStep > 3) startStep = 1;
 
     if (overlay.hidden) {
@@ -1572,6 +1573,9 @@
       dialog.setAttribute('aria-labelledby', 'lf-title');
       dialog.setAttribute('aria-describedby', 'lf-desc');
       clearStatus();
+      // Помилки попередньої спроби не переносимо на нове відкриття модалки.
+      setServiceError('');
+      clearSlotError();
     }
     state.open = true;
     overlay.classList.remove('is-open');
@@ -1931,10 +1935,10 @@
           btn.setAttribute('aria-pressed', 'false');
           btn.addEventListener('click', function () {
             markPressed(btn);
-            var svc = current();
+            // Клік по часу в превʼю не обирає послугу й не пропускає крок 1:
+            // відкриваємо вибір послуги, а дату й час зберігаємо як побажання для кроку 2.
             openModal({
-              serviceId: svc ? svc.id : undefined,
-              step: 2,
+              step: 1,
               date: day.date,
               time: slot.time
             });
@@ -2025,7 +2029,6 @@
       }
       var svc = id ? BD.getService(siteKey, id) : null;
       if (!svc) return;
-      preferredServiceId = svc.id;
       bookBtn.setAttribute('data-service-id', svc.id);
       if (preview && preview.setService) preview.setService(svc.id);
     });
