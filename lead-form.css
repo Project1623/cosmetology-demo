@@ -447,19 +447,19 @@ body.lf-open {
   grid-template-columns: 22px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
-  padding: 14px 16px;
+  padding: 13px 15px;
   border: 1px solid var(--lf-line);
   border-radius: var(--lf-field-radius);
   background: var(--lf-surface-2);
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  transition: border-color 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   -webkit-tap-highlight-color: transparent;
 }
 
 .lf-service-card.is-selected {
   border-color: var(--lf-accent);
   background: var(--lf-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--lf-accent);
+  box-shadow: inset 0 0 0 1px var(--lf-accent), 0 14px 28px -22px var(--lf-accent);
 }
 
 .lf-service-input {
@@ -480,12 +480,20 @@ body.lf-open {
   border: 1.5px solid var(--lf-line);
   border-radius: 50%;
   background: var(--lf-surface);
-  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .lf-service-card.is-selected .lf-service-mark {
   border-color: var(--lf-accent);
   background: var(--lf-accent);
+  transform: scale(1.05);
+  animation: lf-mark-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes lf-mark-pop {
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1.05); }
 }
 
 .lf-service-card.is-selected .lf-service-mark::after {
@@ -530,10 +538,12 @@ body.lf-open {
 .lf-service-price {
   flex: none;
   color: var(--lf-ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
   white-space: nowrap;
+  transition: color 0.25s ease;
 }
 
 .lf-service-card.is-selected .lf-service-price {
@@ -543,8 +553,14 @@ body.lf-open {
 .lf-service-desc {
   color: var(--lf-muted);
   font-size: 12.5px;
-  line-height: 1.55;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.lf-service-card.is-selected .lf-service-desc {
+  color: var(--lf-ink);
+  opacity: 0.78;
 }
 
 .lf-service-foot {
@@ -552,26 +568,43 @@ body.lf-open {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .lf-service-duration {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
+  gap: 5px;
+  padding: 4px 10px 4px 8px;
   border: 1px solid var(--lf-line);
   border-radius: var(--lf-pill-radius);
   background: var(--lf-surface);
-  color: var(--lf-muted);
-  font-size: 11px;
+  color: var(--lf-ink);
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   line-height: 1.3;
+  white-space: nowrap;
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.lf-service-duration svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  opacity: 0.65;
+  transition: opacity 0.25s ease, color 0.25s ease;
 }
 
 .lf-service-card.is-selected .lf-service-duration {
   border-color: var(--lf-accent);
+  background: var(--lf-surface);
   color: var(--lf-ink);
+}
+
+.lf-service-card.is-selected .lf-service-duration svg {
+  color: var(--lf-accent);
+  opacity: 1;
 }
 
 .lf-field-error {
@@ -631,6 +664,170 @@ body.lf-open {
   border: 1px solid var(--lf-line);
   border-radius: var(--lf-field-radius);
   background: var(--lf-surface-2);
+}
+
+/* ---------- Швидкий вибір найближчих дат ---------- */
+.lf-quick {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lf-line);
+}
+
+.lf-quick-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.lf-quick-title {
+  color: var(--lf-ink);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.lf-quick-sub {
+  color: var(--lf-muted);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+
+.lf-quick-list {
+  display: flex;
+  gap: 7px;
+  margin: 0 -2px;
+  padding: 2px 2px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.lf-quick-list::-webkit-scrollbar {
+  display: none;
+}
+
+.lf-quick-list.is-loading,
+.lf-quick-list.is-error {
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  overflow: visible;
+}
+
+.lf-quick-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lf-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.lf-quick-retry {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 11.5px;
+}
+
+.lf-quick-day {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 54px;
+  min-height: 58px;
+  padding: 8px 6px 10px;
+  border: 1px solid var(--lf-line);
+  border-radius: calc(var(--lf-field-radius) * 0.85);
+  background: var(--lf-surface);
+  color: var(--lf-ink);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lf-quick-dow {
+  color: var(--lf-muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 0.22s ease;
+}
+
+.lf-quick-num {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.lf-quick-dot {
+  width: 4px;
+  height: 4px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: transparent;
+  transition: background-color 0.22s ease;
+}
+
+.lf-quick-day.is-available .lf-quick-dot {
+  background: var(--lf-accent);
+}
+
+.lf-quick-day.is-today {
+  box-shadow: inset 0 0 0 1px var(--lf-accent);
+}
+
+.lf-quick-day.is-selected {
+  border-color: var(--lf-accent);
+  background: var(--lf-accent);
+  color: var(--lf-on-accent);
+  box-shadow: 0 12px 22px -14px var(--lf-accent);
+  animation: lf-quick-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lf-quick-day.is-selected .lf-quick-dow {
+  color: var(--lf-on-accent);
+  opacity: 0.85;
+}
+
+.lf-quick-day.is-selected .lf-quick-dot {
+  background: var(--lf-on-accent);
+}
+
+.lf-quick-day:disabled {
+  cursor: not-allowed;
+  color: var(--lf-muted);
+  opacity: 0.45;
+}
+
+.lf-quick-day.is-closed,
+.lf-quick-day.is-full,
+.lf-quick-day.is-beyond {
+  background: transparent;
+}
+
+.lf-quick-day.is-full .lf-quick-num {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+@keyframes lf-quick-pop {
+  0% { transform: scale(0.94); }
+  100% { transform: scale(1); }
 }
 
 .lf-cal-head {
@@ -885,10 +1082,77 @@ body.lf-open {
   text-align: right;
 }
 
+/* ---------- Повідомлення про доступність дня ---------- */
+.lf-avail {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-left: 2px solid currentColor;
+  border-radius: var(--lf-field-radius);
+  font-size: 12.5px;
+  line-height: 1.45;
+  animation: lf-fade-up 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lf-avail-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: -1px;
+}
+
+.lf-avail-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lf-avail-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lf-avail-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lf-avail-sub {
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+.lf-avail.is-many {
+  background: var(--lf-success-bg);
+  color: var(--lf-success);
+}
+
+.lf-avail.is-limited {
+  background: var(--lf-warn-bg);
+  color: var(--lf-warn);
+}
+
+.lf-avail.is-none {
+  background: var(--lf-error-bg);
+  color: var(--lf-error);
+}
+
+@keyframes lf-fade-up {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+
 .lf-slots {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 
 .lf-slots:empty {
@@ -899,7 +1163,7 @@ body.lf-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: 46px;
   padding: 0 6px;
   border: 1px solid var(--lf-line);
   border-radius: var(--lf-field-radius);
@@ -911,7 +1175,7 @@ body.lf-open {
   font-variant-numeric: tabular-nums;
   line-height: 1;
   cursor: pointer;
-  transition: border-color 0.18s, background 0.18s, color 0.18s, transform 0.18s, opacity 0.18s;
+  transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -919,15 +1183,26 @@ body.lf-open {
   border-color: var(--lf-accent);
   background: var(--lf-accent);
   color: var(--lf-on-accent);
-  box-shadow: 0 8px 16px -8px var(--lf-accent);
+  box-shadow: 0 10px 20px -12px var(--lf-accent);
+  animation: lf-slot-pop 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes lf-slot-pop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.04); }
+  100% { transform: scale(1); }
 }
 
 .lf-slot:disabled {
   border-color: var(--lf-line);
+  border-style: dashed;
   background: transparent;
-  opacity: 0.4;
+  color: var(--lf-muted);
+  opacity: 0.5;
   text-decoration: line-through;
+  text-decoration-thickness: 1px;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .lf-times-msg {
@@ -1103,8 +1378,11 @@ body.lf-open {
 }
 
 .lf-field textarea {
-  min-height: 76px;
-  resize: vertical;
+  min-height: 48px;
+  height: 48px;
+  max-height: 132px;
+  overflow-y: hidden;
+  resize: none;
 }
 
 .lf-field input::placeholder,
@@ -1147,36 +1425,51 @@ body.lf-open {
 .lf-consent {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 11px;
+  min-height: 48px;
   margin-top: 14px;
-  padding: 6px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-field-radius);
+  background: var(--lf-surface-2);
   color: var(--lf-muted);
   font-size: 12.5px;
-  line-height: 1.55;
+  line-height: 1.5;
   cursor: pointer;
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
   -webkit-tap-highlight-color: transparent;
+}
+
+.lf-consent:has(input:checked) {
+  border-color: var(--lf-accent);
+  background: var(--lf-accent-soft);
+}
+
+.lf-consent:has(input[aria-invalid="true"]) {
+  border-color: var(--lf-error);
+  background: var(--lf-error-bg);
 }
 
 .lf-consent input {
   display: grid;
   flex: none;
   place-content: center;
-  width: 20px;
-  height: 20px;
-  margin: 1px 0 0;
+  width: 22px;
+  height: 22px;
+  margin: -1px 0 0;
   border: 1.5px solid var(--lf-line);
   border-radius: calc(var(--lf-field-radius) * 0.45);
-  background: var(--lf-surface-2);
+  background: var(--lf-surface);
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
-  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .lf-consent input::after {
   content: "";
-  width: 5px;
-  height: 9px;
+  width: 6px;
+  height: 10px;
   margin-top: -2px;
   border: solid var(--lf-on-accent);
   border-width: 0 2px 2px 0;
@@ -1211,6 +1504,7 @@ body.lf-open {
 
 .lf-consent-text {
   min-width: 0;
+  padding-top: 1px;
 }
 
 .lf-status {
@@ -1276,28 +1570,52 @@ body.lf-open {
 .lf-success {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 34px 28px 26px;
+  padding: 30px 28px 24px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   text-align: center;
   animation: lf-step-forward 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .lf-success-icon {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 18px;
-  border: 1px solid var(--lf-success-bg);
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 12px;
+}
+
+.lf-success-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--lf-success);
+  border-radius: 50%;
+  opacity: 0.3;
+  animation: lf-ring-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lf-success-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
   border-radius: 50%;
   background: var(--lf-success-bg);
   color: var(--lf-success);
-  animation: lf-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lf-pop 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.lf-success-icon svg {
+.lf-success-badge svg {
   width: 34px;
   height: 34px;
+}
+
+.lf-success-check {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: lf-check-draw 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
 }
 
 @keyframes lf-pop {
@@ -1311,45 +1629,156 @@ body.lf-open {
   }
 }
 
+@keyframes lf-ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+}
+
+@keyframes lf-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .lf-success .lf-eyebrow {
   padding-right: 0;
 }
 
 .lf-success .lf-title {
-  margin: 8px 0;
+  margin: 6px 0 8px;
   padding-right: 0;
+  font-size: clamp(30px, 5vw, 38px);
+  line-height: 1.08;
   outline: none;
 }
 
-.lf-success .lf-desc {
-  max-width: 38ch;
-  margin: 0 auto 18px;
+.lf-success .lf-desc,
+.lf-success-sub {
+  max-width: 40ch;
+  margin: 0 auto 16px;
   font-size: 13.5px;
+  line-height: 1.6;
 }
 
-.lf-success .lf-order {
-  margin-bottom: 16px;
+.lf-success-card {
+  margin: 0 0 14px;
+  padding: 15px 17px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-field-radius);
+  background: var(--lf-surface-2);
   text-align: left;
+  animation: lf-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+.lf-success-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.lf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--lf-pill-radius);
+  background: var(--lf-warn-bg);
+  color: var(--lf-warn);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.lf-chip::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lf-success-field {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lf-line);
+}
+
+.lf-success-field > span,
+.lf-success-grid span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--lf-muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.lf-success-name {
+  display: block;
+  color: var(--lf-ink);
+  font-family: var(--lf-display);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.lf-success-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.lf-success-grid b {
+  display: block;
+  color: var(--lf-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .lf-success-note {
-  max-width: 40ch;
-  margin: 0 auto 20px;
+  max-width: 44ch;
+  margin: 0 auto 16px;
   color: var(--lf-muted);
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1.55;
 }
 
 .lf-success-actions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 370px;
+  margin: 0 auto;
 }
 
 .lf-success-actions .lf-btn {
-  flex: 0 1 auto;
-  min-width: 150px;
+  width: 100%;
+  min-height: 48px;
+}
+
+.lf-btn-tg {
+  gap: 9px;
+}
+
+.lf-btn-tg svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 /* ---------- Спільне ---------- */
@@ -1370,6 +1799,7 @@ body.lf-open {
 .lf-link-btn:focus-visible,
 .lf-cal-nav:focus-visible,
 .lf-cal-day:focus-visible,
+.lf-quick-day:focus-visible,
 .lf-slot:focus-visible,
 .lf-retry:focus-visible,
 .lf-status-action:focus-visible,
@@ -1415,6 +1845,19 @@ body.lf-open {
     color: var(--lf-accent);
   }
 
+  .lf-quick-day.is-available:hover:not(:disabled) {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent-soft);
+    transform: translateY(-1px);
+  }
+
+  .lf-quick-day.is-selected:hover:not(:disabled) {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent);
+    color: var(--lf-on-accent);
+    transform: none;
+  }
+
   .lf-cal-day.is-available:hover {
     border-color: var(--lf-accent);
     background: var(--lf-accent-soft);
@@ -1443,6 +1886,10 @@ body.lf-open {
     border-color: var(--lf-accent);
     background: var(--lf-accent);
     color: var(--lf-on-accent);
+  }
+
+  .lf-consent:hover {
+    border-color: var(--lf-accent);
   }
 
   .lf-consent:hover input:not(:checked) {
@@ -1548,14 +1995,22 @@ body.lf-open {
     padding: 12px 13px;
   }
 
-  .lf-service-name,
-  .lf-service-price {
+  .lf-service-name {
     font-size: 14.5px;
+  }
+
+  .lf-service-price {
+    font-size: 16px;
   }
 
   .lf-service-desc {
     font-size: 12px;
     line-height: 1.5;
+  }
+
+  .lf-service-duration {
+    padding: 4px 9px 4px 7px;
+    font-size: 11px;
   }
 
   .lf-picked {
@@ -1565,6 +2020,25 @@ body.lf-open {
 
   .lf-calendar {
     padding: 10px;
+  }
+
+  .lf-quick {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+
+  .lf-quick-list {
+    gap: 6px;
+  }
+
+  .lf-quick-day {
+    min-width: 52px;
+    min-height: 56px;
+    padding: 7px 5px 9px;
+  }
+
+  .lf-quick-num {
+    font-size: 16.5px;
   }
 
   .lf-cal-nav {
@@ -1596,13 +2070,19 @@ body.lf-open {
     gap: 2px 10px;
   }
 
+  .lf-avail {
+    margin-bottom: 10px;
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+
   .lf-slots {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 7px;
+    gap: 8px;
   }
 
   .lf-slot {
-    min-height: 44px;
+    min-height: 46px;
     font-size: 13px;
   }
 
@@ -1637,12 +2117,21 @@ body.lf-open {
   }
 
   .lf-field textarea {
-    min-height: 64px;
+    height: 48px;
+    min-height: 48px;
+    max-height: 124px;
+  }
+
+  .lf-field-hint {
+    font-size: 11.5px;
   }
 
   .lf-consent {
+    gap: 10px;
     margin-top: 12px;
+    padding: 11px 12px;
     font-size: 12px;
+    line-height: 1.5;
   }
 
   .lf-footer {
@@ -1665,33 +2154,74 @@ body.lf-open {
   }
 
   .lf-success {
-    padding: 26px 18px 22px;
+    padding: 24px 18px 20px;
   }
 
   .lf-success-icon {
-    width: 60px;
-    height: 60px;
-    margin-bottom: 14px;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 10px;
   }
 
-  .lf-success-icon svg {
+  .lf-success-badge {
+    width: 60px;
+    height: 60px;
+  }
+
+  .lf-success-badge svg {
     width: 28px;
     height: 28px;
   }
 
-  .lf-success .lf-desc {
+  .lf-success .lf-title {
+    margin: 4px 0 6px;
+    font-size: clamp(26px, 7.4vw, 30px);
+  }
+
+  .lf-success .lf-desc,
+  .lf-success-sub {
     margin-bottom: 14px;
     font-size: 13px;
   }
 
+  .lf-success-card {
+    margin-bottom: 12px;
+    padding: 13px 14px;
+  }
+
+  .lf-success-card-head {
+    margin-bottom: 8px;
+  }
+
+  .lf-chip {
+    padding: 3px 9px;
+    font-size: 9.5px;
+  }
+
+  .lf-success-field {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+
+  .lf-success-name {
+    font-size: 22px;
+  }
+
+  .lf-success-grid {
+    gap: 10px 12px;
+  }
+
+  .lf-success-grid b {
+    font-size: 13px;
+  }
+
   .lf-success-note {
-    margin-bottom: 16px;
-    font-size: 11.5px;
+    margin-bottom: 14px;
+    font-size: 11px;
   }
 
   .lf-success-actions .lf-btn {
-    flex: 1 1 140px;
-    min-width: 0;
+    min-height: 48px;
   }
 }
 
@@ -1700,12 +2230,20 @@ body.lf-open {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .lf-quick-day {
+    min-width: 49px;
+  }
+
   .lf-progress-label {
     letter-spacing: 0.03em;
   }
 
   .lf-btn {
     padding: 0 14px;
+  }
+
+  .lf-success-actions .lf-btn {
+    padding: 0 16px;
   }
 }
 
@@ -1740,12 +2278,36 @@ body.lf-open {
   }
 
   .lf-success {
-    padding-top: 20px;
+    padding-top: 18px;
+    padding-bottom: 16px;
   }
 
   .lf-success-icon {
+    width: 66px;
+    height: 66px;
+    margin-bottom: 6px;
+  }
+
+  .lf-success-badge {
     width: 52px;
     height: 52px;
+  }
+
+  .lf-success-badge svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .lf-success .lf-title {
+    font-size: 25px;
+  }
+
+  .lf-success-card {
+    margin-bottom: 10px;
+    padding: 11px 13px;
+  }
+
+  .lf-success-note {
     margin-bottom: 10px;
   }
 }
@@ -1806,16 +2368,35 @@ body.lf-open {
   .lf-dialog,
   .lf-step,
   .lf-success,
+  .lf-success-card,
   .lf-success-icon,
+  .lf-success-badge,
+  .lf-success-ring,
+  .lf-success-check,
+  .lf-avail,
   .lf-btn,
   .lf-cal-day,
   .lf-cal-nav,
+  .lf-quick-day,
   .lf-slot,
+  .lf-service-card,
+  .lf-service-mark,
+  .lf-service-price,
+  .lf-service-desc,
+  .lf-service-duration,
+  .lf-service-duration svg,
+  .lf-quick-dow,
+  .lf-quick-dot,
+  .lf-consent,
   .lf-progress-fill,
   .lf-close,
   .lf-consent input::after {
     transition: none !important;
     animation: none !important;
+  }
+
+  .lf-success-check {
+    stroke-dashoffset: 0;
   }
 
   .lf-spinner {

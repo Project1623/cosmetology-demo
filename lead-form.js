@@ -17,6 +17,15 @@
   var REQUEST_TIMEOUT_MS = 15000;
   var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+  // Пороги для повідомлення про доступність обраного дня (реальна кількість вільних годин із сервера):
+  //   >= MANY_MIN_FREE_SLOTS — «багато вільного часу»;
+  //   1 .. MANY_MIN_FREE_SLOTS - 1 — «залишилося декілька віконець»;
+  //   0 — «вільного часу немає».
+  var AVAILABILITY_THRESHOLDS = {
+    MANY_MIN_FREE_SLOTS: 6
+  };
+  var QUICK_DATES_LIMIT = 7; // максимум днів у панелі швидкого вибору дат
+
   /* ---------- Тема зі змінних поточної сторінки ---------- */
   function cssVar(styles, name, fallback) {
     return (styles.getPropertyValue(name) || '').trim() || fallback;
@@ -56,7 +65,9 @@
       btnRadius: '0px',
       overlay: 'rgba(0, 0, 0, 0.72)',
       error: '#E08A74',
-      success: '#9CC7A0'
+      success: '#9CC7A0',
+      warn: '#E3B36A',
+      warnBg: 'rgba(227, 179, 106, 0.14)'
     };
   } else {
     var accent = cssVar(rootStyles, '--rose-d', '') || cssVar(rootStyles, '--bronze', '#A87F58');
@@ -77,7 +88,9 @@
       btnRadius: '100px',
       overlay: 'rgba(18, 14, 12, 0.48)',
       error: '#B4493A',
-      success: '#3F6A4C'
+      success: '#3F6A4C',
+      warn: '#9A6B24',
+      warnBg: 'rgba(154, 107, 36, 0.12)'
     };
   }
 
@@ -124,6 +137,10 @@
                 '<button class="lf-link-btn" type="button" data-lead-edit-service>Змінити</button>',
               '</div>',
               '<div class="lf-calendar">',
+                '<div class="lf-quick" data-lead-quick-wrap>',
+                  '<div class="lf-quick-head"><span class="lf-quick-title">Найближчі дати</span><span class="lf-quick-sub">швидкий вибір</span></div>',
+                  '<div class="lf-quick-list" data-lead-quick role="group" aria-label="Найближчі дати для запису"></div>',
+                '</div>',
                 '<div class="lf-cal-head">',
                   '<button class="lf-cal-nav" type="button" data-lead-prev-month aria-label="Попередній місяць"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>',
                   '<div class="lf-cal-month" data-lead-month aria-live="polite"></div>',
@@ -137,6 +154,7 @@
               '<div class="lf-times" data-lead-times hidden>',
                 '<div class="lf-times-head"><span class="lf-times-title">Вільний час</span><span class="lf-times-date" data-lead-times-date></span></div>',
                 '<div class="lf-times-msg" data-lead-times-msg role="status" aria-live="polite" hidden></div>',
+                '<div class="lf-avail" data-lead-avail role="status" aria-live="polite" hidden></div>',
                 '<div class="lf-slots" data-lead-slots role="group" aria-label="Вільний час"></div>',
               '</div>',
               '<p class="lf-field-error" data-lead-error="slot" role="alert" hidden></p>',
@@ -151,23 +169,23 @@
               '<div class="lf-fields">',
                 '<div class="lf-field">',
                   '<label for="lf-name">Ім’я</label>',
-                  '<input id="lf-name" name="name" type="text" autocomplete="name" enterkeyhint="next" placeholder="Як до вас звертатися" maxlength="120" required aria-describedby="lf-name-error">',
+                  '<input id="lf-name" name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Наприклад, Анна" maxlength="120" required aria-describedby="lf-name-error">',
                   '<p class="lf-field-error" id="lf-name-error" data-lead-error="name" role="alert" hidden></p>',
                 '</div>',
                 '<div class="lf-field">',
                   '<label for="lf-phone">Телефон</label>',
-                  '<input id="lf-phone" name="contact" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="+380 XX XXX XX XX" maxlength="19" required aria-describedby="lf-phone-hint lf-phone-error">',
-                  '<p class="lf-field-hint" id="lf-phone-hint">Український номер: +380 XX XXX XX XX</p>',
+                  '<input id="lf-phone" name="contact" type="tel" inputmode="numeric" autocomplete="tel" autocapitalize="off" enterkeyhint="next" placeholder="+380 XX XXX XX XX" maxlength="19" required aria-describedby="lf-phone-hint lf-phone-error">',
+                  '<p class="lf-field-hint" id="lf-phone-hint">Потрібен для підтвердження запису</p>',
                   '<p class="lf-field-error" id="lf-phone-error" data-lead-error="phone" role="alert" hidden></p>',
                 '</div>',
                 '<div class="lf-field">',
                   '<label for="lf-telegram">Telegram <span>необов’язково</span></label>',
-                  '<input id="lf-telegram" name="telegram" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="@nickname" maxlength="40" aria-describedby="lf-telegram-error">',
+                  '<input id="lf-telegram" name="telegram" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="@username" maxlength="40" aria-describedby="lf-telegram-error">',
                   '<p class="lf-field-error" id="lf-telegram-error" data-lead-error="telegram" role="alert" hidden></p>',
                 '</div>',
-                '<div class="lf-field">',
+                '<div class="lf-field lf-field-message">',
                   '<label for="lf-message">Коментар <span>необов’язково</span></label>',
-                  '<textarea id="lf-message" name="message" rows="2" placeholder="Побажання до запису" maxlength="800" aria-describedby="lf-message-error"></textarea>',
+                  '<textarea id="lf-message" name="message" rows="1" enterkeyhint="next" placeholder="Додаткові побажання (необов’язково)" maxlength="800" aria-describedby="lf-message-error"></textarea>',
                   '<p class="lf-field-error" id="lf-message-error" data-lead-error="message" role="alert" hidden></p>',
                 '</div>',
               '</div>',
@@ -190,14 +208,17 @@
         '</form>',
       '</div>',
       '<div class="lf-success" data-lead-success hidden>',
-        '<div class="lf-success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>',
-        '<div class="lf-eyebrow">Заявка прийнята</div>',
-        '<h2 class="lf-title" id="lf-success-title" tabindex="-1">Заявку отримано!</h2>',
-        '<p class="lf-desc">Дякую за довіру! Майстер зв’яжеться з вами найближчим часом, щоб підтвердити візит.</p>',
-        '<div class="lf-order" data-lead-success-order aria-label="Деталі заявки"></div>',
-        '<p class="lf-success-note">Час закріплено за вами до візиту. Якщо плани зміняться — напишіть у Telegram, і ми підберемо інший час.</p>',
+        '<div class="lf-success-icon" aria-hidden="true">',
+          '<span class="lf-success-ring"></span>',
+          '<span class="lf-success-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="lf-success-check" d="M20 6 9 17l-5-5"/></svg></span>',
+        '</div>',
+        '<div class="lf-eyebrow">Заявку прийнято</div>',
+        '<h2 class="lf-title" id="lf-success-title" tabindex="-1">Ви успішно записані!</h2>',
+        '<p class="lf-desc lf-success-sub">Вашу заявку отримано. Майстер зв’яжеться з вами для підтвердження деталей.</p>',
+        '<div class="lf-success-card" data-lead-success-order aria-label="Деталі запису"></div>',
+        '<p class="lf-success-note">Зверніть увагу: запис ще очікує підтвердження майстром. Якщо плани зміняться — напишіть у Telegram, і ми підберемо інший час.</p>',
         '<div class="lf-success-actions">',
-          '<a class="lf-btn lf-btn-primary" data-lead-success-telegram href="' + telegramUrl + '" target="_blank" rel="noopener">Написати в Telegram</a>',
+          '<a class="lf-btn lf-btn-primary lf-btn-tg" data-lead-success-telegram href="' + telegramUrl + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span>Написати майстру в Telegram</span></a>',
           '<button class="lf-btn lf-btn-ghost" type="button" data-lead-success-close>Закрити</button>',
         '</div>',
       '</div>',
@@ -223,6 +244,8 @@
   overlay.style.setProperty('--lf-error-bg', rgba(theme.error, 0.1));
   overlay.style.setProperty('--lf-success', theme.success);
   overlay.style.setProperty('--lf-success-bg', rgba(theme.success, 0.12));
+  overlay.style.setProperty('--lf-warn', theme.warn);
+  overlay.style.setProperty('--lf-warn-bg', theme.warnBg);
   overlay.style.setProperty('--lf-btn-bg', theme.btnBg);
   overlay.style.setProperty('--lf-btn-ink', theme.btnInk);
   overlay.style.setProperty('--lf-btn-hover-bg', theme.hoverBg);
@@ -249,6 +272,7 @@
   ];
   var servicesEl = q('[data-lead-services]');
   var pickedServiceEl = q('[data-lead-picked-service]');
+  var quickListEl = q('[data-lead-quick]');
   var monthLabelEl = q('[data-lead-month]');
   var prevMonthBtn = q('[data-lead-prev-month]');
   var nextMonthBtn = q('[data-lead-next-month]');
@@ -257,6 +281,7 @@
   var timesEl = q('[data-lead-times]');
   var timesDateEl = q('[data-lead-times-date]');
   var timesMsgEl = q('[data-lead-times-msg]');
+  var availEl = q('[data-lead-avail]');
   var slotsEl = q('[data-lead-slots]');
   var orderEl = q('[data-lead-order]');
   var statusEl = q('[data-lead-status]');
@@ -297,12 +322,18 @@
     dayLoading: false,
     dayError: '',
     timeNotice: '',
+    quick: null,
+    quickServiceId: null,
+    quickLoading: false,
+    quickError: '',
+    success: null,
     submitting: false,
     form: { name: '', phone: '', telegram: '', message: '', consent: false }
   };
 
   var monthRid = 0;
   var dayRid = 0;
+  var quickRid = 0;
   var closeTimer = null;
   var lastFocus = null;
   var liveValidation = false;
@@ -331,6 +362,28 @@
     if (m10 === 1 && m100 !== 11) return 'година';
     if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'години';
     return 'годин';
+  }
+
+  // Тексти та іконки трьох станів доступності дня (визначаються за реальною кількістю вільних годин).
+  var AVAILABILITY_INFO = {
+    many: {
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.3 12.4 2.7 2.7 4.9-5.4"/></svg>',
+      text: 'На цей день є багато вільних годин для запису'
+    },
+    limited: {
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.9"/></svg>',
+      text: 'Залишилося декілька вільних віконець'
+    },
+    none: {
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M10 13.8l4 4M14 13.8l-4 4"/></svg>',
+      text: 'На цей день вільного часу немає. Оберіть іншу дату'
+    }
+  };
+
+  function availabilityLevel(freeCount) {
+    if (freeCount >= AVAILABILITY_THRESHOLDS.MANY_MIN_FREE_SLOTS) return 'many';
+    if (freeCount > 0) return 'limited';
+    return 'none';
   }
 
   function ApiError(message, status, code) {
@@ -396,7 +449,7 @@
         '<span class="lf-service-body">' +
           '<span class="lf-service-top"><span class="lf-service-name">' + escapeHtml(svc.name) + '</span><span class="lf-service-price">' + escapeHtml(svc.priceLabel) + '</span></span>' +
           '<span class="lf-service-desc">' + escapeHtml(svc.description) + '</span>' +
-          '<span class="lf-service-foot"><span class="lf-service-duration">' + escapeHtml(svc.durationLabel) + '</span></span>' +
+          '<span class="lf-service-foot"><span class="lf-service-duration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + escapeHtml(svc.durationLabel) + '</span></span>' +
         '</span>');
       servicesEl.appendChild(label);
     });
@@ -430,6 +483,10 @@
 
   /* ---------- Крок 2: календар ---------- */
   function bounds() {
+    // Найсвіжіші межі — з даних швидкого вибору дат (вони оновлюються при кожному вході на крок 2).
+    if (state.quick && state.quick.bounds && state.quick.bounds.minMonth && state.quick.bounds.maxMonth) {
+      return state.quick.bounds;
+    }
     if (state.calendar && state.calendar.bounds && state.calendar.bounds.minMonth && state.calendar.bounds.maxMonth) {
       return state.calendar.bounds;
     }
@@ -469,6 +526,142 @@
     if (day.status === 'past') return label + ' — минув';
     if (day.status === 'beyond') return label + ' — онлайн-запис ще не відкрито';
     return label;
+  }
+
+  /* ---------- Швидкий вибір найближчих дат ---------- */
+  function resetQuick() {
+    quickRid += 1;
+    state.quick = null;
+    state.quickServiceId = null;
+    state.quickLoading = false;
+    state.quickError = '';
+  }
+
+  function renderQuick() {
+    var localToday = BD.getNowInTimeZone(site.schedule.timezone).date;
+    var boundsToday = bounds().today;
+    var today = localToday > boundsToday ? localToday : boundsToday;
+    var focusedDate = null;
+    if (document.activeElement && quickListEl.contains(document.activeElement)) {
+      focusedDate = document.activeElement.getAttribute('data-quick-date');
+    }
+
+    if (state.quickLoading && !state.quick) {
+      quickListEl.className = 'lf-quick-list is-loading';
+      quickListEl.innerHTML = '<span class="lf-quick-state"><span class="lf-spinner" aria-hidden="true"></span><span>Завантажую найближчі дати…</span></span>';
+      return;
+    }
+    if (state.quickError && !state.quick) {
+      quickListEl.className = 'lf-quick-list is-error';
+      quickListEl.innerHTML = '<span class="lf-quick-state">Не вдалося завантажити найближчі дати.</span>' +
+        '<button class="lf-retry lf-quick-retry" type="button" data-lead-quick-retry>Повторити</button>';
+      return;
+    }
+
+    quickListEl.className = 'lf-quick-list';
+    var seen = {};
+    var days = (state.quick && Array.isArray(state.quick.days) ? state.quick.days : []).filter(function (day) {
+      if (!day || !BD.isValidDateStr(day.date) || day.date < today || seen[day.date]) return false;
+      seen[day.date] = true;
+      return true;
+    }).slice(0, QUICK_DATES_LIMIT);
+
+    if (!days.length) {
+      quickListEl.innerHTML = '<span class="lf-quick-state">Найближчими днями вільного часу немає — оберіть дату в календарі.</span>';
+      return;
+    }
+
+    var frag = document.createDocumentFragment();
+    days.forEach(function (day) {
+      var available = day.status === 'available' && day.date >= today;
+      var selected = state.date === day.date;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lf-quick-day is-' + day.status + (selected ? ' is-selected' : '') + (day.date === today || day.isToday ? ' is-today' : '');
+      btn.disabled = !available;
+      btn.setAttribute('data-quick-date', day.date);
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      btn.setAttribute('aria-label', dayAriaLabel(day) + (selected ? ', обрано' : ''));
+      var dow = day.weekdayShort || BD.WEEKDAYS_SHORT[BD.weekdayOf(day.date)];
+      var num = day.dayNumber || Number(day.date.slice(8, 10));
+      btn.innerHTML = '<span class="lf-quick-dow">' + escapeHtml(dow) + '</span> <span class="lf-quick-num">' + escapeHtml(String(num)) + '</span><span class="lf-quick-dot" aria-hidden="true"></span>';
+      frag.appendChild(btn);
+    });
+    quickListEl.innerHTML = '';
+    quickListEl.appendChild(frag);
+
+    if (focusedDate) {
+      var toFocus = quickListEl.querySelector('.lf-quick-day[data-quick-date="' + focusedDate + '"]');
+      if (toFocus && !toFocus.disabled) { focusEl(toFocus); return; }
+    }
+    var selectedBtn = quickListEl.querySelector('.lf-quick-day.is-selected');
+    if (selectedBtn && typeof selectedBtn.scrollIntoView === 'function') {
+      try { selectedBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) { /* ignore */ }
+    }
+  }
+
+  function loadUpcoming(opts) {
+    opts = opts || {};
+    var rid = ++quickRid;
+    var silent = !!opts.silent;
+    if (!silent) {
+      if (state.quickServiceId !== state.serviceId) state.quick = null;
+      state.quickLoading = true;
+      state.quickError = '';
+    }
+    renderQuick();
+    return fetchJson(availabilityUrl({ mode: 'upcoming' })).then(function (payload) {
+      if (rid !== quickRid) return;
+      state.quickLoading = false;
+      state.quickError = '';
+      state.quick = { days: Array.isArray(payload.days) ? payload.days : [], bounds: payload.bounds || null };
+      state.quickServiceId = state.serviceId;
+      var freshBounds = state.quick.bounds;
+      // Якщо раніше вибрана дата вже минула за серверним «сьогодні» — скидаємо вибір.
+      if (freshBounds && freshBounds.today && state.date && state.date < freshBounds.today) {
+        state.date = null;
+        state.time = null;
+        state.pendingTime = null;
+        state.day = null;
+        state.dayServiceId = null;
+        state.timeNotice = '';
+        clearSlotError();
+        if (state.month && freshBounds.minMonth && state.month < freshBounds.minMonth) {
+          state.month = freshBounds.minMonth;
+          state.calendar = null;
+          state.calendarServiceId = null;
+          if (state.step === 2) loadMonth(state.month);
+        }
+        renderCalendar();
+        renderTimes();
+        updatePicked();
+        updateFooter();
+      }
+      renderQuick();
+    }, function (err) {
+      if (rid !== quickRid) return;
+      state.quickLoading = false;
+      state.quickError = (err && err.message) || 'Не вдалося завантажити найближчі дати.';
+      renderQuick();
+    });
+  }
+
+  function setAvailabilityBanner(level, subText) {
+    if (!level || !AVAILABILITY_INFO[level]) {
+      availEl.hidden = true;
+      availEl.className = 'lf-avail';
+      availEl.removeAttribute('data-level');
+      availEl.innerHTML = '';
+      return;
+    }
+    var info = AVAILABILITY_INFO[level];
+    availEl.hidden = false;
+    availEl.className = 'lf-avail is-' + level;
+    availEl.setAttribute('data-level', level);
+    availEl.innerHTML = '<span class="lf-avail-icon" aria-hidden="true">' + info.icon + '</span>' +
+      '<span class="lf-avail-text"><span class="lf-avail-title">' + escapeHtml(info.text) + '</span>' +
+      (subText ? '<span class="lf-avail-sub">' + escapeHtml(subText) + '</span>' : '') +
+      '</span>';
   }
 
   function renderCalendar() {
@@ -535,45 +728,48 @@
     var hasDate = !!state.date;
     timesEl.hidden = !hasDate;
     if (!hasDate) {
-      timesMsgEl.hidden = true;
-      timesMsgEl.innerHTML = '';
+      hideTimesMsg();
+      setAvailabilityBanner(null);
       slotsEl.innerHTML = '';
       return;
     }
     timesDateEl.textContent = BD.formatDateFullCap(state.date);
     slotsEl.innerHTML = '';
 
-    if (state.dayLoading) {
+    // Поки дані завантажуються (або їх ще немає), повідомлення про відсутність місць не показуємо.
+    if (state.dayLoading || (!state.dayError && !(state.day && state.day.date === state.date))) {
+      setAvailabilityBanner(null);
       showTimesMsg('loading', '<span class="lf-spinner" aria-hidden="true"></span><span>Шукаю вільні години…</span>');
       return;
     }
     if (state.dayError) {
+      setAvailabilityBanner(null);
       showTimesMsg('error', '<span>' + escapeHtml(state.dayError) + '</span>' +
         '<button class="lf-retry" type="button" data-lead-day-retry>Спробувати ще раз</button>' +
         '<a class="lf-retry" href="' + escapeHtml(telegramUrl) + '" target="_blank" rel="noopener">Написати в Telegram</a>');
       return;
     }
-    var day = state.day && state.day.date === state.date ? state.day : null;
-    if (!day) {
-      showTimesMsg('loading', '<span class="lf-spinner" aria-hidden="true"></span><span>Шукаю вільні години…</span>');
-      return;
-    }
+    var day = state.day;
     var slots = day.slots || [];
     var free = slots.filter(function (slot) { return slot.available; });
-    if (!free.length) {
-      var text;
-      if (day.status === 'closed') text = 'Цього дня онлайн-запису немає. Оберіть інший день.';
-      else if (day.status === 'past') text = 'Ця дата вже минула. Оберіть інший день.';
-      else if (day.status === 'beyond') text = 'На цю дату онлайн-запис ще не відкрито. Оберіть ближчий день.';
-      else text = 'На цю дату вільних годин уже немає. Оберіть інший день.';
-      showTimesMsg('empty', escapeHtml(text));
-      return;
-    }
+    var level = availabilityLevel(free.length);
+
     if (state.timeNotice) {
       showTimesMsg('error', '<span>' + escapeHtml(state.timeNotice) + '</span>');
     } else {
       hideTimesMsg();
     }
+
+    if (level === 'none') {
+      var sub = '';
+      if (day.status === 'closed') sub = 'Цього дня онлайн-запису немає — оберіть інший день.';
+      else if (day.status === 'past') sub = 'Ця дата вже минула — оберіть інший день.';
+      else if (day.status === 'beyond') sub = 'На цю дату онлайн-запис ще не відкрито — оберіть ближчий день.';
+      setAvailabilityBanner('none', sub);
+      return;
+    }
+
+    setAvailabilityBanner(level, '');
     var frag = document.createDocumentFragment();
     slots.forEach(function (slot) {
       var btn = document.createElement('button');
@@ -785,6 +981,7 @@
 
   function selectDate(date, opts) {
     opts = opts || {};
+    if (state.submitting) return;
     var changed = state.date !== date;
     state.date = date;
     if (changed && !opts.keepTime) state.time = null;
@@ -794,11 +991,33 @@
     state.dayServiceId = null;
     state.dayError = '';
     clearSlotError();
-    renderCalendar();
+    renderQuick();
     updatePicked();
+
+    var b = bounds();
+    var targetMonth = BD.monthOf(date);
+    if (targetMonth < b.minMonth) targetMonth = b.minMonth;
+    if (targetMonth > b.maxMonth) targetMonth = b.maxMonth;
+    var monthChanged = state.month !== targetMonth || !state.calendar || state.calendar.month !== targetMonth;
+
+    if (monthChanged) {
+      // Дата зі швидкої панелі може належати іншому місяцю — підвантажуємо його,
+      // а loadMonth після успіху сам викличе loadDay для вибраної дати.
+      state.month = targetMonth;
+      renderCalendar();
+      updateFooter();
+      return loadMonth(targetMonth);
+    }
+
+    renderCalendar();
+    updateFooter();
     if (opts.focusDay) {
       var btn = calendarGridEl.querySelector('.lf-cal-day[data-date="' + date + '"]');
       if (btn && !btn.disabled) focusEl(btn);
+    }
+    if (opts.focusQuick) {
+      var quickBtn = quickListEl.querySelector('.lf-quick-day[data-quick-date="' + date + '"]');
+      if (quickBtn && !quickBtn.disabled) focusEl(quickBtn);
     }
     return loadDay(date);
   }
@@ -822,12 +1041,25 @@
       state.pendingTime = null;
       state.day = null;
       state.dayServiceId = null;
+      state.timeNotice = '';
     }
     var serviceChanged = state.calendarServiceId !== state.serviceId;
     if (serviceChanged && state.time) {
       state.time = null;
       state.timeNotice = 'Послугу змінено — оберіть час ще раз, будь ласка.';
     }
+
+    // Панель найближчих дат: свіжі дані з сервера (з урахуванням поточної дати) при кожному вході на крок 2.
+    if (!state.quick || state.quickServiceId !== state.serviceId) {
+      state.quick = null;
+      state.quickServiceId = null;
+      loadUpcoming();
+    } else if (!state.quickLoading) {
+      loadUpcoming({ silent: true });
+    } else {
+      renderQuick();
+    }
+
     var month = state.month || (state.date ? BD.monthOf(state.date) : BD.monthOf(b.today));
     if (month < b.minMonth) month = b.minMonth;
     if (month > b.maxMonth) month = b.maxMonth;
@@ -910,14 +1142,18 @@
 
   function phoneError() {
     if (!state.form.phone) return 'Вкажіть номер телефону.';
-    if (!BD.isValidUkrPhone(state.form.phone)) return 'Введіть номер у форматі +380 XX XXX XX XX.';
+    if (!BD.isValidUkrPhone(state.form.phone)) {
+      var digits = BD.normalizeUkrPhoneDigits(state.form.phone);
+      if (digits.length < 9) return 'Введіть номер повністю у форматі +380 XX XXX XX XX.';
+      return 'Перевірте номер — формат +380 XX XXX XX XX.';
+    }
     return '';
   }
 
   function telegramError() {
     var value = normalizeSpaces(state.form.telegram);
     if (!value) return '';
-    if (!BD.isValidTelegram(value)) return 'Вкажіть Telegram у форматі @nickname: 5–32 символи, латиниця, цифри або «_».';
+    if (!BD.isValidTelegram(value)) return 'Вкажіть Telegram у форматі @username: 5–32 символи, латиниця, цифри або «_».';
     return '';
   }
 
@@ -1117,7 +1353,16 @@
       if (!res || res.ok !== true) {
         throw new ApiError('Сервіс заявок тимчасово недоступний. Спробуйте ще раз або напишіть у Telegram.', 502, 'BAD_RESPONSE');
       }
-      showSuccess();
+      // Фіксуємо фактичні дані саме цієї успішно відправленої заявки для екрана підтвердження.
+      showSuccess({
+        serviceId: service.id,
+        name: service.name,
+        priceLabel: service.priceLabel,
+        durationLabel: service.durationLabel,
+        durationMinutes: service.durationMinutes,
+        date: payload.date,
+        time: payload.time
+      });
       setSubmittingUI(false);
     } catch (err) {
       setSubmittingUI(false);
@@ -1125,12 +1370,34 @@
     }
   }
 
-  function showSuccess() {
-    var service = BD.getService(siteKey, state.serviceId);
+  // Картка деталей запису на екрані успіху (усі значення — з фактично відправленої заявки).
+  function successCardMarkup(sent) {
+    var service = sent.serviceId ? BD.getService(siteKey, sent.serviceId) : null;
+    var timeRange = sent.time;
+    if (service && service.durationMinutes) {
+      var start = BD.timeToMinutes(sent.time);
+      if (start !== null) timeRange = sent.time + '–' + BD.minutesToTime(start + BD.serviceDuration(service));
+    }
+    var duration = sent.durationLabel || (service && service.durationLabel) || '—';
+    return '' +
+      '<div class="lf-success-card-head"><span class="lf-order-label">Деталі запису</span><span class="lf-chip">Очікує підтвердження</span></div>' +
+      '<div class="lf-success-field"><span>Послуга</span><b class="lf-success-name">' + escapeHtml(sent.name || '') + '</b></div>' +
+      '<div class="lf-success-grid">' +
+        '<div><span>Дата</span><b>' + escapeHtml(BD.formatDateFullCap(sent.date)) + '</b></div>' +
+        '<div><span>Час</span><b>' + escapeHtml(timeRange) + '</b></div>' +
+        '<div><span>Вартість</span><b>' + escapeHtml(sent.priceLabel || '') + '</b></div>' +
+        '<div><span>Тривалість</span><b>' + escapeHtml(duration) + '</b></div>' +
+      '</div>';
+  }
+
+  function showSuccess(sent) {
     state.view = 'success';
-    successOrderEl.innerHTML = service ? orderMarkup(service, state.date, state.time) : '';
+    state.success = sent || null;
+    successOrderEl.innerHTML = sent ? successCardMarkup(sent) : '';
     formView.hidden = true;
     successView.hidden = false;
+    successView.scrollTop = 0;
+    successOrderEl.scrollTop = 0;
     dialog.setAttribute('aria-labelledby', 'lf-success-title');
     dialog.removeAttribute('aria-describedby');
     document.dispatchEvent(new CustomEvent('booking:changed'));
@@ -1156,15 +1423,25 @@
     state.dayLoading = false;
     state.dayError = '';
     state.timeNotice = '';
+    state.success = null;
     state.submitting = false;
     state.form = { name: '', phone: '', telegram: '', message: '', consent: false };
     liveValidation = false;
     monthRid += 1;
     dayRid += 1;
+    resetQuick();
+    quickListEl.innerHTML = '';
+    quickListEl.className = 'lf-quick-list';
     form.reset();
+    messageInput.style.height = '';
+    messageInput.style.overflowY = '';
     websiteInput.value = '';
     orderEl.innerHTML = '';
     successOrderEl.innerHTML = '';
+    setAvailabilityBanner(null);
+    hideTimesMsg();
+    slotsEl.innerHTML = '';
+    timesEl.hidden = true;
     statusEl.innerHTML = '';
     statusEl.hidden = true;
     statusEl.removeAttribute('data-state');
@@ -1198,6 +1475,7 @@
     });
     bodyEl.scrollTop = 0;
     updateProgress();
+    if (step === 1) syncServiceCards();
     updatePicked();
     updateFooter();
     if (step === 2) ensureStep2Data();
@@ -1255,6 +1533,8 @@
         state.pendingTime = null;
         if (state.date) state.timeNotice = 'Послугу змінено — оберіть час ще раз, будь ласка.';
       }
+      // Доступність іншої послуги інша: скидаємо кеш календаря й швидких дат.
+      resetQuick();
     }
     syncServiceCards();
 
@@ -1344,6 +1624,19 @@
     }
   }
 
+  // Коли на мобільному відкривається клавіатура, тримаємо активне поле в зоні видимості.
+  function keepActiveFieldVisible() {
+    if (!state.open || state.view !== 'form' || state.step !== 3) return;
+    var active = document.activeElement;
+    if (!active || !bodyEl.contains(active)) return;
+    if (active.tagName !== 'INPUT' && active.tagName !== 'TEXTAREA') return;
+    try {
+      active.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+    } catch (err) {
+      try { active.scrollIntoView(); } catch (e) { /* ignore */ }
+    }
+  }
+
   function setViewportHeight() {
     var vv = window.visualViewport;
     var height = vv ? vv.height : window.innerHeight;
@@ -1351,6 +1644,7 @@
     var root = document.documentElement;
     root.style.setProperty('--vvh', Math.max(1, Math.round(height)) + 'px');
     root.style.setProperty('--vvo', Math.max(0, Math.round(offsetTop)) + 'px');
+    if (state.open) window.setTimeout(keepActiveFieldVisible, 60);
   }
 
   /* ---------- Події форми ---------- */
@@ -1405,6 +1699,18 @@
     if (retry && state.month) loadMonth(state.month);
   });
 
+  quickListEl.addEventListener('click', function (ev) {
+    var retry = ev.target.closest ? ev.target.closest('[data-lead-quick-retry]') : null;
+    if (retry) {
+      loadUpcoming();
+      return;
+    }
+    var btn = ev.target.closest ? ev.target.closest('.lf-quick-day') : null;
+    if (!btn || btn.disabled || !quickListEl.contains(btn) || state.submitting) return;
+    var date = btn.getAttribute('data-quick-date');
+    if (date) selectDate(date, { focusQuick: true });
+  });
+
   slotsEl.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('.lf-slot') : null;
     if (!btn || btn.disabled || !slotsEl.contains(btn)) return;
@@ -1443,17 +1749,30 @@
       state.pendingTime = null;
       state.timeNotice = state.date ? 'Послугу змінено — оберіть час ще раз, будь ласка.' : '';
     }
+    resetQuick();
     setServiceError('');
     syncServiceCards();
     updatePicked();
     updateFooter();
   });
 
+  // Компактне текстове поле коментаря, яке плавно підростає до 3–4 рядків.
+  function autoGrowMessage() {
+    if (!messageInput) return;
+    var max = 132;
+    messageInput.style.height = 'auto';
+    var next = Math.min(max, Math.max(48, messageInput.scrollHeight));
+    messageInput.style.height = next + 'px';
+    messageInput.style.overflowY = messageInput.scrollHeight > max ? 'auto' : 'hidden';
+  }
+
   function validateFieldOnInput(field) {
     if (field === 'phone') {
-      var formatted = BD.formatUkrPhone(phoneInput.value);
-      if (formatted !== phoneInput.value) {
-        var atEnd = phoneInput.selectionStart === null || phoneInput.selectionStart >= phoneInput.value.length;
+      var raw = phoneInput.value;
+      // Форматуємо +380, 380…, 80… та локальний 0XXXXXXXXX у єдиний вигляд «+380 XX XXX XX XX».
+      var formatted = BD.formatUkrPhone(raw);
+      if (formatted !== raw) {
+        var atEnd = phoneInput.selectionStart === null || phoneInput.selectionStart >= raw.length;
         phoneInput.value = formatted;
         if (atEnd) {
           try { phoneInput.setSelectionRange(formatted.length, formatted.length); } catch (err) { /* ignore */ }
@@ -1466,6 +1785,7 @@
       state.form.telegram = telegramInput.value;
     } else if (field === 'message') {
       state.form.message = messageInput.value;
+      autoGrowMessage();
     }
     revalidateField(field);
   }
@@ -1499,22 +1819,57 @@
     if (liveValidation || state.form.consent) setFieldError('consent', consentError());
   });
 
+  // Перехід до наступного поля з клавіатури («Далі» / Enter) — лише якщо поточне поле валідне.
+  function advanceFromField(field, input, validator, nextInput) {
+    state.form[field] = input.value;
+    var error = validator();
+    if (error) {
+      liveValidation = true;
+      setFieldError(field, error);
+      return false;
+    }
+    setFieldError(field, '');
+    if (nextInput) nextInput.focus();
+    return true;
+  }
+
   nameInput.addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
       ev.preventDefault();
-      phoneInput.focus();
+      advanceFromField('name', nameInput, nameError, phoneInput);
     }
   });
   phoneInput.addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
       ev.preventDefault();
+      state.form.phone = BD.formatUkrPhone(phoneInput.value) || phoneInput.value;
+      // Якщо номер неповний або некоректний — не переводимо фокус далі, показуємо помилку.
+      if (phoneError()) {
+        liveValidation = true;
+        setFieldError('phone', phoneError());
+        return;
+      }
+      setFieldError('phone', '');
       telegramInput.focus();
     }
   });
   telegramInput.addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
       ev.preventDefault();
-      messageInput.focus();
+      if (advanceFromField('telegram', telegramInput, telegramError, messageInput)) {
+        var normalized = BD.normalizeTelegram(telegramInput.value);
+        if (normalized) {
+          telegramInput.value = normalized;
+          state.form.telegram = normalized;
+        }
+      }
+    }
+  });
+  messageInput.addEventListener('keydown', function (ev) {
+    // Enter у коментарі — перехід до згоди; Shift+Enter — новий рядок.
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+      ev.preventDefault();
+      consentInput.focus();
     }
   });
 

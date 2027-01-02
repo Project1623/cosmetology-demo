@@ -2,6 +2,7 @@
 // Параметри: site (або page), service, і один із режимів:
 //   month=YYYY-MM  — календар місяця (дні зі статусами available/full/closed/past/beyond)
 //   date=YYYY-MM-DD — години конкретного дня (вільні та зайняті слоти)
+//   mode=upcoming   — найближчі 7 календарних днів від сьогодні (для швидкого вибору дати)
 //   mode=week       — найближчі відкриті дні з вільними вікнами (для блоку на сторінці)
 // Доступність завжди рахується на сервері з урахуванням зайнятих слотів у сховищі.
 
@@ -13,6 +14,7 @@ const RATE_WINDOW_MS = 60 * 1000;
 const PREVIEW_DAYS = 6;
 const PREVIEW_SCAN_DAYS = 14;
 const PREVIEW_SLOTS_PER_DAY = 4;
+const UPCOMING_DAYS = 7; // кількість календарних днів у панелі швидкого вибору дат
 
 function firstString(value) {
   if (Array.isArray(value)) return value.length ? String(value[0]) : '';
@@ -87,6 +89,37 @@ module.exports = async function handler(req, res) {
         status: info.status,
         availableCount: info.availableCount,
         slots: info.slots,
+        bounds,
+        timezone: site.schedule.timezone,
+        storage: store.kind,
+      });
+    }
+
+    if (mode === 'upcoming') {
+      // Найближчі календарні дні, починаючи з сьогодні (за часовим поясом салону).
+      // Минулі дати ніколи не повертаються; дні без вільних годин мають статус full/closed.
+      const days = [];
+      let cursor = bounds.today;
+      for (let i = 0; i < UPCOMING_DAYS && cursor <= bounds.maxDate; i += 1) {
+        const weekday = BookingData.weekdayOf(cursor);
+        const bookings = await store.getDayBookings(siteKey, cursor);
+        const info = BookingData.getDayAvailability(siteKey, serviceId, cursor, bookings, now);
+        days.push({
+          date: cursor,
+          weekday,
+          weekdayShort: BookingData.WEEKDAYS_SHORT[weekday],
+          dayNumber: Number(cursor.slice(8, 10)),
+          isToday: cursor === bounds.today,
+          status: info.status,
+          availableCount: info.availableCount,
+        });
+        cursor = BookingData.addDays(cursor, 1);
+      }
+      return res.status(200).json({
+        mode: 'upcoming',
+        site: siteKey,
+        serviceId,
+        days,
         bounds,
         timezone: site.schedule.timezone,
         storage: store.kind,
